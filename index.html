@@ -35,6 +35,8 @@ h1{margin:5px 0}
 @keyframes floatSpace{0%{transform:translateY(0) rotate(-2deg)}100%{transform:translateY(-6px) rotate(2deg)}}
 .pop{position:absolute;font-size:1.2em;pointer-events:none;animation:up .9s ease-out forwards;z-index:999}
 @keyframes up{0%{opacity:1;transform:translateY(0) scale(.8)}100%{opacity:0;transform:translateY(-35px) scale(1.3)}}
+#reset-dialog{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:3000;display:none;align-items:center;justify-content:center}
+.dialog-box{background:#fff;color:#2e7d32;padding:22px 26px;border-radius:14px;max-width:320px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 #rarity-banner{position:fixed;top:20px;left:50%;transform:translateX(-50%);color:#fff;padding:12px 24px;border-radius:30px;font-weight:bold;font-size:1.15em;box-shadow:0 6px 18px rgba(0,0,0,.3);z-index:2000;display:none;animation:popBanner .4s ease-out}
 .banner-bronze{background:linear-gradient(135deg,#cd7f32,#8d5524)}
 .banner-silver{background:linear-gradient(135deg,#b0bec5,#546e7a);border:2px solid #eceff1}
@@ -69,6 +71,14 @@ h1{margin:5px 0}
 </head>
 <body>
 <div id="rarity-banner"></div>
+<div id="reset-dialog" role="dialog" aria-modal="true">
+  <div class="dialog-box">
+    <h3 style="margin:0 0 8px 0">Börja om?</h3>
+    <p style="margin:0 0 16px 0">Vill du nollställa hela gården? Alla djur och mynt försvinner.</p>
+    <button class="btn" style="background:#ef5350" onclick="confirmReset()">Ja, börja om</button>
+    <button class="btn" style="background:#78909c" onclick="closeResetDialog()">Avbryt</button>
+  </div>
+</div>
 <h1>🐾 Djurgården & 🚀 Rymdhagen</h1>
 <div id="stats">💰 Mynt: <strong id="coins">0</strong> | 📈 Inkomst: <strong id="income">0</strong>/sek | 🐾 Djur: <strong id="total-animals">0</strong> | 👽 Aliens: <strong id="total-aliens">0</strong> | 🥉 Brons: <strong id="total-bronze">0</strong> | 🥈 Silver: <strong id="total-silver">0</strong> | 🥇 Guld: <strong id="total-gold">0</strong> | 🤖 Robot: <strong id="total-robot">0</strong> <button class="btn" style="background:#ef5350;padding:4px 10px;font-size:.8em;margin-left:8px" onclick="resetSave()">Nollställ</button></div>
 
@@ -181,7 +191,9 @@ function showRarityBanner(name, tier) {
   bannerTimeout = setTimeout(() => { b.style.display = "none"; }, tier === "robot" ? 8000 : 4200);
 }
 
+let resetting = false;
 function saveGame() {
+  if (resetting) return;
   try {
     const data = {
       coins,
@@ -236,11 +248,17 @@ function loadGame() {
   } catch(e) {}
 }
 
+// Egen ruta i spelet i stället för confirm(), som vissa webbläsare blockerar.
 function resetSave() {
-  if (confirm("Vill du nollställa hela gården och börja om?")) {
-    localStorage.removeItem("djurspel_save");
-    location.reload();
-  }
+  document.getElementById("reset-dialog").style.display = "flex";
+}
+function closeResetDialog() {
+  document.getElementById("reset-dialog").style.display = "none";
+}
+function confirmReset() {
+  resetting = true; // hindra att spelet sparar om sig själv innan sidan laddas om
+  try { localStorage.removeItem("djurspel_save"); } catch(e) {}
+  location.reload();
 }
 
 function spawnEntity(item, isSpace, tier = "normal") {
