@@ -134,16 +134,41 @@ function closeResetDialog() {
 // Koden är sparfilen som text, med ett prefix så att vi kan se att den är vår.
 const CODE_PREFIX = "DJURSPEL1:";
 
-function makeSaveCode() {
-  return CODE_PREFIX + btoa(JSON.stringify(buildSaveData()));
+// Kontrollsumma: ett tal som räknas ut av texten + en hemlig sträng.
+// Ändrar man ens en bokstav i koden blir summan fel, och koden avvisas.
+// (Helt säkert blir det aldrig i en webbläsare, för koden syns. Men man
+// kan inte längre bara byta en siffra och få 999 999 mynt.)
+const CODE_SECRET = "abbes-djurgard-hemlig-sträng";
+function checksum(text) {
+  const str = CODE_SECRET + text;
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
 }
 
-// Returnerar sparfilen om koden är giltig, annars null.
+// Koden ser ut så här:  DJURSPEL1:<sparfilen som text>.<kontrollsumma>
+function makeSaveCode() {
+  const payload = btoa(JSON.stringify(buildSaveData()));
+  return CODE_PREFIX + payload + "." + checksum(payload);
+}
+
+// Returnerar sparfilen om koden är giltig och orörd, annars null.
 function readSaveCode(text) {
   try {
     text = text.trim();
     if (!text.startsWith(CODE_PREFIX)) return null;
-    const data = JSON.parse(atob(text.slice(CODE_PREFIX.length)));
+    const body = text.slice(CODE_PREFIX.length);
+    const dot = body.lastIndexOf(".");
+    if (dot < 0) return null;
+    const payload = body.slice(0, dot);
+    if (checksum(payload) !== body.slice(dot + 1)) return null;
+    const data = JSON.parse(atob(payload));
     const ok = Number.isFinite(data.coins) && data.coins >= 0 && Array.isArray(data.farm) && Array.isArray(data.space);
     return ok ? data : null;
   } catch(e) {
@@ -180,7 +205,7 @@ function copySaveCode() {
 function loadSaveCode() {
   const data = readSaveCode(document.getElementById("transfer-code").value);
   if (!data) {
-    setTransferMessage("Det där är ingen giltig sparkod. Kopiera hela koden, den börjar med DJURSPEL1:", true);
+    setTransferMessage("Det där är ingen giltig sparkod, eller så har den ändrats. Kopiera hela koden, den börjar med DJURSPEL1:", true);
     return;
   }
   resetting = true; // sluta spara, annars skriver spelet över den inlästa gården
