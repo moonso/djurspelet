@@ -1,3 +1,6 @@
+/* Snabba tryck (t.ex. på hinken) ska vara tryck, inte dubbeltryck-zoom. Man kan
+   fortfarande nypa för att zooma och dra för att scrolla. */
+html,body,button,.entity,.weed-cell{touch-action:manipulation}
 /* Spelet är inte en text att läsa: dubbelklick ska inte markera och göra allt blått. */
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 /* Men sparkoden i "Flytta gård" måste gå att markera och kopiera. */
