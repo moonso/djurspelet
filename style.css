@@ -11,6 +11,8 @@ h1{margin:5px 0}
 .btn{background:#4caf50;color:#fff;border:none;padding:9px 15px;font-size:.95em;border-radius:8px;cursor:pointer;margin:4px}
 .btn:hover:not(:disabled){background:#388e3c}
 .btn:disabled{background:#a5d6a7;cursor:not-allowed}
+#update-btn{display:none;position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:2500;padding:12px 22px;font-size:1.05em;border-radius:30px;background:#ff9800;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+#update-btn:hover:not(:disabled){background:#f57c00}
 .aqua-btn{background:#0288d1}
 .aqua-btn:hover:not(:disabled){background:#01579b}
 .aqua-btn:disabled{background:#81d4fa}

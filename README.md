@@ -28,6 +28,12 @@ Spelet har tre hagar: **bondgården**, **rymdhagen** och **akvariet**. Alla finn
 - Vill du lägga till ett djur? Lägg en rad i rätt lista (`farmAnimals`, `spaceAliens` eller `aquaticAnimals`) och rita det som en SVG i `svgs`.
 - Vill du lägga till en ny hage? Lägg till en post i `HABITATS`, en sektion i `index.html` och färger i `style.css`. Titta på hur akvariet gjordes: `git log --oneline --grep akvarium`.
 
+### När man ändrar spelet
+
+Appen på telefonen sparar en egen kopia av spelet, så att den startar snabbt och funkar utan internet. När du har pushat en ny version dyker en orange knapp upp i appen: **🔄 Ny version finns – tryck här**. Tryck på den, så hämtas allt nytt och sidan laddas om. Gården sparas först.
+
+Du behöver inte ändra något i `sw.js` för det. Den jämför själv filerna med det som ligger på nätet.
+
 ## Att prova
 
 - Ändra en färg i `style.css` (till exempel `#e8f5e9` på första raden) och ladda om sidan.

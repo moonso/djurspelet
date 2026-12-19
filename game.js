@@ -582,8 +582,54 @@ setInterval(()=>{ coins += getIncome(); saveGame(); updateUI(); }, 1000);
 updateUI();
 loopEntities();
 
+// ---- Uppdateringsknapp ----
+// Appen sparar en egen kopia av spelet (se sw.js). När servern har en nyare
+// version säger sw.js till, och då visas knappen "Ny version finns".
+function showUpdateButton() {
+  document.getElementById("update-btn").style.display = "block";
+}
+
+// Ber sw.js hämta alla nya filer och laddar sedan om sidan. Gården sparas först.
+// (sw och reload kan bytas ut när man testar.)
+function applyUpdate(sw = navigator.serviceWorker, reload = () => location.reload()) {
+  const btn = document.getElementById("update-btn");
+  btn.disabled = true;
+  btn.textContent = "⏳ Uppdaterar…";
+  saveGame();
+  let finished = false;
+  const done = ok => {
+    if (finished) return;
+    finished = true;
+    sw.removeEventListener("message", onMessage);
+    if (ok) {
+      reload();
+    } else {
+      btn.disabled = false;
+      btn.textContent = "🔄 Det gick inte – tryck för att försöka igen";
+    }
+  };
+  const onMessage = e => { if (e.data && e.data.type === "REFRESHED") done(e.data.ok); };
+  sw.addEventListener("message", onMessage);
+  if (!sw.controller) return done(false);
+  sw.controller.postMessage({type: "REFRESH"});
+  setTimeout(() => done(false), 15000); // ge upp om inget svar kommer
+}
+
+function setupUpdates(sw = navigator.serviceWorker) {
+  sw.addEventListener("message", e => {
+    if (e.data && e.data.type === "UPDATE_AVAILABLE") showUpdateButton();
+  });
+  // En app kan ligga öppen i flera dagar, så fråga då och då om det finns en ny
+  // version: när man kommer tillbaka till appen och var tionde minut.
+  // (Hämtningen går genom sw.js, som jämför med det som ligger sparat.)
+  const check = () => fetch("game.js", {cache: "no-cache"}).catch(() => {});
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+  setInterval(check, 10 * 60 * 1000);
+}
+
 // Registrera service worker så att spelet fungerar offline och kan installeras.
 // (Bara på riktiga webbadresser, inte när man öppnar filen direkt.)
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
+  setupUpdates();
 }
