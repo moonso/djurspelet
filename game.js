@@ -38,6 +38,30 @@ const spaceAliens = [
   {id:"ufo",name:"Mini-UFO",cost:28000,income:2500,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:88}
 ];
 
+// En "hage" är en plats där djur bor. Allt som skiljer hagarna åt står här,
+// så att koden slipper fråga "är det rymden?" på massor av ställen.
+// Vill man ha en ny hage lägger man till en rad här.
+const HABITATS = {
+  farm: {
+    id: "farm", list: farmAnimals,
+    pastureId: "farm-pasture", emptyId: "farm-empty", shopId: "farm-shop",
+    clickValue: 1,          // mynt per klick på ett vanligt djur
+    moveClass: "walking",   // animationen när djuren rör sig (se style.css)
+    popIcon: "❤️",          // det som poppar upp vid klick
+    cardClass: "card", buttonClass: "btn"
+  },
+  space: {
+    id: "space", list: spaceAliens,
+    pastureId: "space-pasture", emptyId: "space-empty", shopId: "space-shop",
+    clickValue: 5,
+    moveClass: "floating",
+    popIcon: "✨",
+    cardClass: "card space-card", buttonClass: "btn space-btn"
+  }
+};
+// Alla djur i alla hagar i en enda lista.
+const allAnimals = () => Object.values(HABITATS).flatMap(h => h.list);
+
 const entities = [];
 let activeJob=null, timer=null, frame=null, mPos=0, dir=1, spd=1.7, tStart=40, tWidth=22, weeds=0, weedIdx=-1, water=0, mathAns=0;
 
@@ -65,12 +89,9 @@ let resetting = false;
 // Samlar allt som ska sparas i ett enda objekt.
 function buildSaveData() {
   const pick = a => ({id:a.id, count:a.count, bronzeCount:a.bronzeCount, silverCount:a.silverCount, goldCount:a.goldCount, robotCount:a.robotCount, cost:a.cost});
-  return {
-    coins,
-    spaceUnlocked,
-    farm: farmAnimals.map(pick),
-    space: spaceAliens.map(pick)
-  };
+  const data = {coins, spaceUnlocked};
+  for (const h of Object.values(HABITATS)) data[h.id] = h.list.map(pick);
+  return data;
 }
 
 function saveGame() {
@@ -92,10 +113,10 @@ function loadGame() {
       document.getElementById("space-section").style.display = "block";
       document.getElementById("space-shop-wrap").style.display = "block";
     }
-    const restoreList = (savedArr, targetArr, isSpace) => {
+    const restoreList = (savedArr, habitat) => {
       if (!savedArr) return;
       savedArr.forEach(s => {
-        const a = targetArr.find(x => x.id === s.id);
+        const a = habitat.list.find(x => x.id === s.id);
         if (a) {
           a.count = s.count || 0;
           a.bronzeCount = s.bronzeCount || 0;
@@ -110,16 +131,16 @@ function loadGame() {
           const spawnSilver = Math.min(a.silverCount, rem); rem -= spawnSilver;
           const spawnBronze = Math.min(a.bronzeCount, rem); rem -= spawnBronze;
           const spawnNormal = Math.min(normalCount, rem);
-          for (let i = 0; i < spawnRobot; i++) spawnEntity(a, isSpace, "robot");
-          for (let i = 0; i < spawnGold; i++) spawnEntity(a, isSpace, "gold");
-          for (let i = 0; i < spawnSilver; i++) spawnEntity(a, isSpace, "silver");
-          for (let i = 0; i < spawnBronze; i++) spawnEntity(a, isSpace, "bronze");
-          for (let i = 0; i < spawnNormal; i++) spawnEntity(a, isSpace, "normal");
+          for (let i = 0; i < spawnRobot; i++) spawnEntity(a, habitat, "robot");
+          for (let i = 0; i < spawnGold; i++) spawnEntity(a, habitat, "gold");
+          for (let i = 0; i < spawnSilver; i++) spawnEntity(a, habitat, "silver");
+          for (let i = 0; i < spawnBronze; i++) spawnEntity(a, habitat, "bronze");
+          for (let i = 0; i < spawnNormal; i++) spawnEntity(a, habitat, "normal");
         }
       });
     };
-    restoreList(data.farm, farmAnimals, false);
-    restoreList(data.space, spaceAliens, true);
+    // Gamla sparfiler som saknar en hage hoppas över av restoreList.
+    for (const h of Object.values(HABITATS)) restoreList(data[h.id], h);
   } catch(e) {}
 }
 
@@ -219,20 +240,18 @@ function confirmReset() {
   location.reload();
 }
 
-function spawnEntity(item, isSpace, tier = "normal") {
-  const pastureId = isSpace ? "space-pasture" : "farm-pasture";
-  const emptyId = isSpace ? "space-empty" : "farm-empty";
-  document.getElementById(emptyId).style.display = "none";
+function spawnEntity(item, habitat, tier = "normal") {
+  document.getElementById(habitat.emptyId).style.display = "none";
 
-  const box = document.getElementById(pastureId);
-  const existing = entities.filter(e => e.isSpace === isSpace);
+  const box = document.getElementById(habitat.pastureId);
+  const existing = entities.filter(e => e.habitat === habitat);
   const priority = {normal:0, bronze:1, silver:2, gold:3, robot:4};
   if (existing.length >= 60) {
     if (tier !== "normal") {
       let lowestIdx = -1;
       let lowestPrio = priority[tier];
       entities.forEach((e, idx) => {
-        if (e.isSpace === isSpace && priority[e.tier] < lowestPrio) {
+        if (e.habitat === habitat && priority[e.tier] < lowestPrio) {
           lowestPrio = priority[e.tier];
           lowestIdx = idx;
         }
@@ -257,16 +276,16 @@ function spawnEntity(item, isSpace, tier = "normal") {
 
   const x = 20 + Math.random() * Math.max(40, box.clientWidth - item.size - 30);
   const y = 25 + Math.random() * Math.max(40, box.clientHeight - item.size - 20);
-  const ent = {el, box, x, y, tx:x, ty:y, speed:0.35+Math.random()*0.55, wait:Math.floor(Math.random()*50), isSpace, tier};
+  const ent = {el, box, x, y, tx:x, ty:y, speed:0.35+Math.random()*0.55, wait:Math.floor(Math.random()*50), habitat, tier};
 
   el.onclick = () => {
     const pop = document.createElement("div");
     pop.className = "pop";
-    pop.innerText = tier === "robot" ? "🤖⚡" : (tier === "gold" ? "🥇✨" : (tier === "silver" ? "🥈✨" : (tier === "bronze" ? "🥉✨" : (isSpace ? "✨" : "❤️"))));
+    pop.innerText = tier === "robot" ? "🤖⚡" : (tier === "gold" ? "🥇✨" : (tier === "silver" ? "🥈✨" : (tier === "bronze" ? "🥉✨" : habitat.popIcon)));
     pop.style.left = (ent.x + item.size*0.35) + "px";
     pop.style.top = (ent.y - 10) + "px";
     box.appendChild(pop);
-    coins += (isSpace ? 5 : 1) * TIER_MULT[tier];
+    coins += habitat.clickValue * TIER_MULT[tier];
     updateUI();
     setTimeout(() => pop.remove(), 900);
   };
@@ -292,7 +311,7 @@ function loopEntities(now = performance.now()) {
   entities.forEach(e => {
     const maxX = Math.max(40, e.box.clientWidth - 75);
     const maxY = Math.max(40, e.box.clientHeight - 65);
-    const moveClass = e.isSpace ? "floating" : "walking";
+    const moveClass = e.habitat.moveClass;
 
     if (e.wait > 0) {
       e.el.classList.remove(moveClass);
@@ -415,9 +434,8 @@ function nextWeed(){ for(let i=0;i<9;i++) document.getElementById("w-"+i).innerT
 function clickWeed(i){ if(activeJob==="weed" && i===weedIdx){ weeds++; document.getElementById("weed-score").innerText=weeds; if(weeds>=6) endJob(true,"✅ Ogräset rensat!",1.4); else nextWeed(); } }
 function pump(){ if(activeJob==="water"){ water+=11; document.getElementById("pump-fill").style.width=Math.min(100,water)+"%"; if(water>=100) endJob(true,"✅ Hinken är full!",1.0); } }
 
-function buy(isSpace, idx) {
-  const list = isSpace ? spaceAliens : farmAnimals;
-  const item = list[idx];
+function buy(habitat, idx) {
+  const item = habitat.list[idx];
   if (coins >= item.cost) {
     coins -= item.cost;
     item.count++;
@@ -441,7 +459,7 @@ function buy(isSpace, idx) {
       showRarityBanner(item.name, "bronze");
     }
     item.cost = Math.round(item.cost * 1.25);
-    spawnEntity(item, isSpace, tier);
+    spawnEntity(item, habitat, tier);
     saveGame();
     updateUI();
   }
@@ -456,20 +474,19 @@ function animalIncome(a) {
 }
 
 function getIncome() {
-  const f = farmAnimals.reduce((s,a)=>s + animalIncome(a), 0);
-  const sp = spaceAliens.reduce((s,a)=>s + animalIncome(a), 0);
-  return f + sp;
+  return allAnimals().reduce((s,a)=>s + animalIncome(a), 0);
 }
 
 function updateUI() {
   document.getElementById("coins").innerText = coins.toLocaleString('sv-SE');
   document.getElementById("income").innerText = getIncome().toLocaleString('sv-SE');
-  document.getElementById("total-animals").innerText = farmAnimals.reduce((s,a)=>s+a.count,0);
-  document.getElementById("total-aliens").innerText = spaceAliens.reduce((s,a)=>s+a.count,0);
-  const totalBronze = farmAnimals.reduce((s,a)=>s+a.bronzeCount,0) + spaceAliens.reduce((s,a)=>s+a.bronzeCount,0);
-  const totalSilver = farmAnimals.reduce((s,a)=>s+a.silverCount,0) + spaceAliens.reduce((s,a)=>s+a.silverCount,0);
-  const totalGold = farmAnimals.reduce((s,a)=>s+a.goldCount,0) + spaceAliens.reduce((s,a)=>s+a.goldCount,0);
-  const totalRobot = farmAnimals.reduce((s,a)=>s+a.robotCount,0) + spaceAliens.reduce((s,a)=>s+a.robotCount,0);
+  const sum = (list, field) => list.reduce((s,a)=>s+a[field],0);
+  document.getElementById("total-animals").innerText = sum(HABITATS.farm.list, "count");
+  document.getElementById("total-aliens").innerText = sum(HABITATS.space.list, "count");
+  const totalBronze = sum(allAnimals(), "bronzeCount");
+  const totalSilver = sum(allAnimals(), "silverCount");
+  const totalGold = sum(allAnimals(), "goldCount");
+  const totalRobot = sum(allAnimals(), "robotCount");
   document.getElementById("total-bronze").innerText = totalBronze;
   document.getElementById("total-silver").innerText = totalSilver;
   document.getElementById("total-gold").innerText = totalGold;
@@ -508,22 +525,21 @@ function setText(el, text) {
 
 // Bygger korten i affären EN gång när spelet startar.
 const shopCards = [];
-function buildShop(list, isSpace) {
-  const shop = document.getElementById(isSpace ? "space-shop" : "farm-shop");
+function buildShop(habitat) {
+  const shop = document.getElementById(habitat.shopId);
   shop.innerHTML = "";
-  list.forEach((a, i) => {
+  habitat.list.forEach((a, i) => {
     const card = document.createElement("div");
-    card.className = isSpace ? "card space-card" : "card";
-    card.innerHTML = `<div class="art">${svgs[a.id]}</div><strong>${a.name}</strong> (x<span class="count"></span>)<span class="badges"></span><br><small>+${a.income.toLocaleString('sv-SE')} 💰/sek</small><br><br><button class="${isSpace ? "btn space-btn" : "btn"}"></button>`;
+    card.className = habitat.cardClass;
+    card.innerHTML = `<div class="art">${svgs[a.id]}</div><strong>${a.name}</strong> (x<span class="count"></span>)<span class="badges"></span><br><small>+${a.income.toLocaleString('sv-SE')} 💰/sek</small><br><br><button class="${habitat.buttonClass}"></button>`;
     const btn = card.querySelector("button");
-    btn.onclick = () => buy(isSpace, i);
+    btn.onclick = () => buy(habitat, i);
     shop.appendChild(card);
     shopCards.push({animal: a, count: card.querySelector(".count"), badges: card.querySelector(".badges"), btn});
   });
 }
 
-buildShop(farmAnimals, false);
-buildShop(spaceAliens, true);
+for (const h of Object.values(HABITATS)) buildShop(h);
 loadGame();
 setInterval(()=>{ coins += getIncome(); saveGame(); updateUI(); }, 1000);
 updateUI();
