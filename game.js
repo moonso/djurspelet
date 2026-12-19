@@ -16,7 +16,6 @@ const svgs = {
 };
 
 let coins = 0;
-let spaceUnlocked = false;
 let bannerTimeout = null;
 
 const farmAnimals = [
@@ -38,6 +37,8 @@ const spaceAliens = [
   {id:"ufo",name:"Mini-UFO",cost:28000,income:2500,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:88}
 ];
 
+const aquaticAnimals = [];
+
 // En "hage" är en plats där djur bor. Allt som skiljer hagarna åt står här,
 // så att koden slipper fråga "är det rymden?" på massor av ställen.
 // Vill man ha en ny hage lägger man till en rad här.
@@ -45,6 +46,7 @@ const HABITATS = {
   farm: {
     id: "farm", list: farmAnimals,
     pastureId: "farm-pasture", emptyId: "farm-empty", shopId: "farm-shop",
+    unlocked: true,         // gården är alltid öppen
     clickValue: 1,          // mynt per klick på ett vanligt djur
     moveClass: "walking",   // animationen när djuren rör sig (se style.css)
     popIcon: "❤️",          // det som poppar upp vid klick
@@ -53,10 +55,22 @@ const HABITATS = {
   space: {
     id: "space", list: spaceAliens,
     pastureId: "space-pasture", emptyId: "space-empty", shopId: "space-shop",
+    unlocked: false, unlockCost: 1000,   // pris för att låsa upp hagen
+    unlockBoxId: "space-unlock-box", sectionId: "space-section", shopWrapId: "space-shop-wrap", unlockBtnId: "unlock-space-btn",
     clickValue: 5,
     moveClass: "floating",
     popIcon: "✨",
     cardClass: "card space-card", buttonClass: "btn space-btn"
+  },
+  aquarium: {
+    id: "aquarium", list: aquaticAnimals,
+    pastureId: "aquarium-pasture", emptyId: "aquarium-empty", shopId: "aquarium-shop",
+    unlocked: false, unlockCost: 15000,
+    unlockBoxId: "aquarium-unlock-box", sectionId: "aquarium-section", shopWrapId: "aquarium-shop-wrap", unlockBtnId: "unlock-aquarium-btn",
+    clickValue: 20,
+    moveClass: "floating",
+    popIcon: "🫧",
+    cardClass: "card aqua-card", buttonClass: "btn aqua-btn"
   }
 };
 // Alla djur i alla hagar i en enda lista.
@@ -89,7 +103,9 @@ let resetting = false;
 // Samlar allt som ska sparas i ett enda objekt.
 function buildSaveData() {
   const pick = a => ({id:a.id, count:a.count, bronzeCount:a.bronzeCount, silverCount:a.silverCount, goldCount:a.goldCount, robotCount:a.robotCount, cost:a.cost});
-  const data = {coins, spaceUnlocked};
+  const data = {coins};
+  // Vilka hagar som är upplåsta, t.ex. spaceUnlocked och aquariumUnlocked.
+  for (const h of Object.values(HABITATS)) if (h.unlockCost) data[h.id + "Unlocked"] = h.unlocked;
   for (const h of Object.values(HABITATS)) data[h.id] = h.list.map(pick);
   return data;
 }
@@ -107,11 +123,11 @@ function loadGame() {
     if (!raw) return;
     const data = JSON.parse(raw);
     coins = data.coins || 0;
-    spaceUnlocked = !!data.spaceUnlocked;
-    if (spaceUnlocked) {
-      document.getElementById("space-unlock-box").style.display = "none";
-      document.getElementById("space-section").style.display = "block";
-      document.getElementById("space-shop-wrap").style.display = "block";
+    // Visa upplåsta hagar INNAN djuren sätts ut, så att hagen har en storlek.
+    for (const h of Object.values(HABITATS)) {
+      if (!h.unlockCost) continue;
+      h.unlocked = !!data[h.id + "Unlocked"];
+      if (h.unlocked) showHabitat(h);
     }
     const restoreList = (savedArr, habitat) => {
       if (!savedArr) return;
@@ -341,16 +357,21 @@ function loopEntities(now = performance.now()) {
   requestAnimationFrame(loopEntities);
 }
 
-function unlockSpace() {
-  if (coins >= 1000 && !spaceUnlocked) {
-    coins -= 1000;
-    spaceUnlocked = true;
-    document.getElementById("space-unlock-box").style.display = "none";
-    document.getElementById("space-section").style.display = "block";
-    document.getElementById("space-shop-wrap").style.display = "block";
-    saveGame();
-    updateUI();
-  }
+// Visar en upplåst hage och döljer rutan med upplåsningsknappen.
+function showHabitat(h) {
+  document.getElementById(h.unlockBoxId).style.display = "none";
+  document.getElementById(h.sectionId).style.display = "block";
+  document.getElementById(h.shopWrapId).style.display = "block";
+}
+
+function unlockHabitat(id) {
+  const h = HABITATS[id];
+  if (h.unlocked || coins < h.unlockCost) return;
+  coins -= h.unlockCost;
+  h.unlocked = true;
+  showHabitat(h);
+  saveGame();
+  updateUI();
 }
 
 function startJob(type) {
@@ -492,8 +513,8 @@ function updateUI() {
   document.getElementById("total-gold").innerText = totalGold;
   document.getElementById("total-robot").innerText = totalRobot;
 
-  if (!spaceUnlocked) {
-    document.getElementById("unlock-space-btn").disabled = coins < 1000;
+  for (const h of Object.values(HABITATS)) {
+    if (h.unlockCost && !h.unlocked) document.getElementById(h.unlockBtnId).disabled = coins < h.unlockCost;
   }
 
   const renderBadges = (a) => {
