@@ -83,7 +83,7 @@ const HABITATS = {
     unlocked: false, unlockCost: 15000,
     unlockBoxId: "aquarium-unlock-box", sectionId: "aquarium-section", shopWrapId: "aquarium-shop-wrap", unlockBtnId: "unlock-aquarium-btn",
     clickValue: 20,
-    moveClass: "floating",
+    moveClass: "swimming",
     popIcon: "🫧",
     cardClass: "card aqua-card", buttonClass: "btn aqua-btn"
   }
@@ -519,6 +519,7 @@ function updateUI() {
   const sum = (list, field) => list.reduce((s,a)=>s+a[field],0);
   document.getElementById("total-animals").innerText = sum(HABITATS.farm.list, "count");
   document.getElementById("total-aliens").innerText = sum(HABITATS.space.list, "count");
+  document.getElementById("total-aquatic").innerText = sum(HABITATS.aquarium.list, "count");
   const totalBronze = sum(allAnimals(), "bronzeCount");
   const totalSilver = sum(allAnimals(), "silverCount");
   const totalGold = sum(allAnimals(), "goldCount");

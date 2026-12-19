@@ -21,6 +21,13 @@ Tänk på en människa: HTML är skelettet, CSS är kläderna och JavaScript är
 - **iPhone (Safari):** tryck på Dela-knappen, sedan **Lägg till på hemskärmen**.
 - **Android (Chrome):** tryck på menyn ⋮, sedan **Installera app** eller **Lägg till på startskärmen**.
 
+## Hagar och djur
+
+Spelet har tre hagar: **bondgården**, **rymdhagen** och **akvariet**. Alla finns i listan `HABITATS` i `game.js`, med lista över djur, pris att låsa upp, hur mycket ett klick ger och hur djuren rör sig.
+
+- Vill du lägga till ett djur? Lägg en rad i rätt lista (`farmAnimals`, `spaceAliens` eller `aquaticAnimals`) och rita det som en SVG i `svgs`.
+- Vill du lägga till en ny hage? Lägg till en post i `HABITATS`, en sektion i `index.html` och färger i `style.css`. Titta på hur akvariet gjordes: `git log --oneline --grep akvarium`.
+
 ## Att prova
 
 - Ändra en färg i `style.css` (till exempel `#e8f5e9` på första raden) och ladda om sidan.
