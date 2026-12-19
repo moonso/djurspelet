@@ -9,8 +9,17 @@ Ett spel av Abbe. Spela här: https://moonso.github.io/djurspelet/
 | `index.html` | **Skelettet.** Rubriker, knappar och rutor som finns på sidan. |
 | `style.css` | **Utseendet.** Färger, storlekar och animationer. |
 | `game.js` | **Hjärnan.** Allt som händer: köpa djur, tjäna mynt, minispel, spara. |
+| `manifest.webmanifest` | **Appens namn och ikon** när den ligger på hemskärmen. |
+| `sw.js` | **Offline-hjälparen.** Sparar spelet i telefonen så att det startar utan internet. |
+| `icons/` | Appikonen. `icon.svg` är ritningen, PNG-filerna är gjorda av den. |
 
 Tänk på en människa: HTML är skelettet, CSS är kläderna och JavaScript är hjärnan.
+
+## Spela som en app på mobilen
+
+Öppna https://moonso.github.io/djurspelet/ på telefonen:
+- **iPhone (Safari):** tryck på Dela-knappen, sedan **Lägg till på hemskärmen**.
+- **Android (Chrome):** tryck på menyn ⋮, sedan **Installera app** eller **Lägg till på startskärmen**.
 
 ## Att prova
 

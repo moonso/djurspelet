@@ -528,3 +528,9 @@ loadGame();
 setInterval(()=>{ coins += getIncome(); saveGame(); updateUI(); }, 1000);
 updateUI();
 loopEntities();
+
+// Registrera service worker så att spelet fungerar offline och kan installeras.
+// (Bara på riktiga webbadresser, inte när man öppnar filen direkt.)
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
