@@ -62,16 +62,21 @@ function showRarityBanner(name, tier) {
 }
 
 let resetting = false;
+// Samlar allt som ska sparas i ett enda objekt.
+function buildSaveData() {
+  const pick = a => ({id:a.id, count:a.count, bronzeCount:a.bronzeCount, silverCount:a.silverCount, goldCount:a.goldCount, robotCount:a.robotCount, cost:a.cost});
+  return {
+    coins,
+    spaceUnlocked,
+    farm: farmAnimals.map(pick),
+    space: spaceAliens.map(pick)
+  };
+}
+
 function saveGame() {
   if (resetting) return;
   try {
-    const data = {
-      coins,
-      spaceUnlocked,
-      farm: farmAnimals.map(a => ({id:a.id, count:a.count, bronzeCount:a.bronzeCount, silverCount:a.silverCount, goldCount:a.goldCount, robotCount:a.robotCount, cost:a.cost})),
-      space: spaceAliens.map(a => ({id:a.id, count:a.count, bronzeCount:a.bronzeCount, silverCount:a.silverCount, goldCount:a.goldCount, robotCount:a.robotCount, cost:a.cost}))
-    };
-    localStorage.setItem("djurspel_save", JSON.stringify(data));
+    localStorage.setItem("djurspel_save", JSON.stringify(buildSaveData()));
   } catch(e) {}
 }
 
@@ -125,6 +130,64 @@ function resetSave() {
 function closeResetDialog() {
   document.getElementById("reset-dialog").style.display = "none";
 }
+// ---- Flytta gården mellan enheter med en sparkod ----
+// Koden är sparfilen som text, med ett prefix så att vi kan se att den är vår.
+const CODE_PREFIX = "DJURSPEL1:";
+
+function makeSaveCode() {
+  return CODE_PREFIX + btoa(JSON.stringify(buildSaveData()));
+}
+
+// Returnerar sparfilen om koden är giltig, annars null.
+function readSaveCode(text) {
+  try {
+    text = text.trim();
+    if (!text.startsWith(CODE_PREFIX)) return null;
+    const data = JSON.parse(atob(text.slice(CODE_PREFIX.length)));
+    const ok = Number.isFinite(data.coins) && data.coins >= 0 && Array.isArray(data.farm) && Array.isArray(data.space);
+    return ok ? data : null;
+  } catch(e) {
+    return null;
+  }
+}
+
+function openTransferDialog() {
+  document.getElementById("transfer-code").value = makeSaveCode();
+  setTransferMessage("");
+  document.getElementById("transfer-dialog").style.display = "flex";
+}
+function closeTransferDialog() {
+  document.getElementById("transfer-dialog").style.display = "none";
+}
+function setTransferMessage(text, isError) {
+  const m = document.getElementById("transfer-msg");
+  m.textContent = text;
+  m.style.color = isError ? "#d32f2f" : "#2e7d32";
+}
+
+function copySaveCode() {
+  const box = document.getElementById("transfer-code");
+  box.value = makeSaveCode();
+  box.select();
+  const done = () => setTransferMessage("Koden är kopierad! Klistra in den på den andra enheten.");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(box.value).then(done, () => setTransferMessage("Markera koden och kopiera den själv.", true));
+  } else {
+    setTransferMessage("Markera koden och kopiera den själv.", true);
+  }
+}
+
+function loadSaveCode() {
+  const data = readSaveCode(document.getElementById("transfer-code").value);
+  if (!data) {
+    setTransferMessage("Det där är ingen giltig sparkod. Kopiera hela koden, den börjar med DJURSPEL1:", true);
+    return;
+  }
+  resetting = true; // sluta spara, annars skriver spelet över den inlästa gården
+  try { localStorage.setItem("djurspel_save", JSON.stringify(data)); } catch(e) {}
+  location.reload();
+}
+
 function confirmReset() {
   resetting = true; // hindra att spelet sparar om sig själv innan sidan laddas om
   try { localStorage.removeItem("djurspel_save"); } catch(e) {}
