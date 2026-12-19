@@ -25,33 +25,37 @@ const svgs = {
 let coins = 0;
 let bannerTimeout = null;
 
+// Takten i spelet: ett djur betalar tillbaka sitt pris på ungefär
+// 10 sekunder * (pris / 10) ^ 0,4. Billiga djur betalar sig alltså snabbt och
+// dyra djur långsamt, så att spelet inte är genomspelat på ett par minuter.
+// Prova andra tal med:  python3 tools/balans.py
 const farmAnimals = [
   {id:"hen",name:"Höna",cost:10,income:1,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:52},
-  {id:"rabbit",name:"Kanin",cost:30,income:3,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:48},
-  {id:"duck",name:"Anka",cost:75,income:7,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:52},
-  {id:"pig",name:"Gris",cost:180,income:16,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:64},
-  {id:"sheep",name:"Får",cost:420,income:36,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:68},
-  {id:"cow",name:"Ko",cost:950,income:80,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:82},
-  {id:"horse",name:"Häst",cost:2200,income:180,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:86},
-  {id:"unicorn",name:"Enhörning",cost:5000,income:420,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:88}
+  {id:"rabbit",name:"Kanin",cost:30,income:2,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:48},
+  {id:"duck",name:"Anka",cost:75,income:3,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:52},
+  {id:"pig",name:"Gris",cost:180,income:6,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:64},
+  {id:"sheep",name:"Får",cost:420,income:9,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:68},
+  {id:"cow",name:"Ko",cost:950,income:15,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:82},
+  {id:"horse",name:"Häst",cost:2200,income:25,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:86},
+  {id:"unicorn",name:"Enhörning",cost:5000,income:42,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:88}
 ];
 
 const spaceAliens = [
-  {id:"slime",name:"Rymdslem",cost:400,income:38,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:56},
-  {id:"cyclops",name:"Cyklop-alien",cost:1200,income:110,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:64},
-  {id:"spacedog",name:"Rymdhund",cost:3500,income:310,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:72},
-  {id:"octopus",name:"Rymdbläckfisk",cost:10000,income:920,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:84},
-  {id:"ufo",name:"Mini-UFO",cost:28000,income:2500,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:88}
+  {id:"slime",name:"Rymdslem",cost:400,income:9,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:56},
+  {id:"cyclops",name:"Cyklop-alien",cost:1200,income:18,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:64},
+  {id:"spacedog",name:"Rymdhund",cost:3500,income:34,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:72},
+  {id:"octopus",name:"Rymdbläckfisk",cost:10000,income:63,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:84},
+  {id:"ufo",name:"Mini-UFO",cost:28000,income:117,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:88}
 ];
 
 const aquaticAnimals = [
-  {id:"watersnail",name:"Vattensnigel",cost:5000,income:450,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:56},
-  {id:"crab",name:"Krabba",cost:12000,income:1100,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:62},
-  {id:"eel",name:"Ål",cost:30000,income:2800,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:78},
-  {id:"seaoctopus",name:"Bläckfisk",cost:75000,income:7000,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:76},
-  {id:"seahorse",name:"Sjöhäst",cost:180000,income:17000,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:72},
-  {id:"hammerhead",name:"Hammarhaj",cost:450000,income:43000,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:92},
-  {id:"bluewhale",name:"Blåval",cost:1100000,income:105000,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:104}
+  {id:"watersnail",name:"Vattensnigel",cost:5000,income:42,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:56},
+  {id:"crab",name:"Krabba",cost:12000,income:70,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:62},
+  {id:"eel",name:"Ål",cost:30000,income:122,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:78},
+  {id:"seaoctopus",name:"Bläckfisk",cost:75000,income:211,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:76},
+  {id:"seahorse",name:"Sjöhäst",cost:180000,income:357,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:72},
+  {id:"hammerhead",name:"Hammarhaj",cost:450000,income:619,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:92},
+  {id:"bluewhale",name:"Blåval",cost:1100000,income:1059,count:0,bronzeCount:0,silverCount:0,goldCount:0,robotCount:0,size:104}
 ];
 
 // En "hage" är en plats där djur bor. Allt som skiljer hagarna åt står här,

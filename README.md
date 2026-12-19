@@ -34,6 +34,10 @@ Appen på telefonen sparar en egen kopia av spelet, så att den startar snabbt o
 
 Du behöver inte ändra något i `sw.js` för det. Den jämför själv filerna med det som ligger på nätet.
 
+## Hur snabbt ska det gå?
+
+Ett djurs inkomst bestäms av hur lång tid det ska ta att tjäna in dess pris. Billiga djur betalar sig på några sekunder och dyra på flera minuter. Kör `python3 tools/balans.py` för att se hur lång tid en smart spelare behöver för att nå enhörningen, UFO:t och blåvalen. Ändra `income` i `game.js`, kör igen och se vad som händer.
+
 ## Att prova
 
 - Ändra en färg i `style.css` (till exempel `#e8f5e9` på första raden) och ladda om sidan.
