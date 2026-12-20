@@ -25,6 +25,12 @@ Tänk på en människa: HTML är skelettet, CSS är kläderna och JavaScript är
 
 Spelet har tre hagar: **bondgården**, **rymdhagen** och **akvariet**. Alla finns i listan `HABITATS` i `game.js`, med lista över djur, pris att låsa upp, hur mycket ett klick ger och hur djuren rör sig.
 
+### Valutor
+
+Varje hage har sin egen valuta (`CURRENCIES` i `game.js`): 💰 mynt på gården, ⭐ stjärntoken i rymden och 🐚 sand dollars i akvariet. Djuren i en hage kostar hagens valuta och ger den. Att låsa upp en hage kostar alltid mynt, och då får man en startsumma i hagens valuta (priset på det billigaste djuret) så att man kan köpa sitt första.
+
+Jobben ligger i listan `JOBS`. Varje hage har fyra egna jobb, med egna bilder och texter, och de ger hagens valuta. Vill du ha ett nytt jobb lägger du till en rad där.
+
 - Vill du lägga till ett djur? Lägg en rad i rätt lista (`farmAnimals`, `spaceAliens` eller `aquaticAnimals`) och rita det som en SVG i `svgs`.
 - Vill du lägga till en ny hage? Lägg till en post i `HABITATS`, en sektion i `index.html` och färger i `style.css`. Titta på hur akvariet gjordes: `git log --oneline --grep akvarium`.
 
@@ -36,7 +42,7 @@ Du behöver inte ändra något i `sw.js` för det. Den jämför själv filerna m
 
 ## Hur snabbt ska det gå?
 
-Ett djurs inkomst bestäms av hur lång tid det ska ta att tjäna in dess pris. Billiga djur betalar sig på några sekunder och dyra på flera minuter. Kör `python3 tools/balans.py` för att se hur lång tid en smart spelare behöver för att nå enhörningen, UFO:t och blåvalen. Ändra `income` i `game.js`, kör igen och se vad som händer.
+Ett djurs inkomst bestäms av hur lång tid det ska ta att tjäna in dess pris. Billiga djur betalar sig på några sekunder och dyra på flera minuter. Kör `python3 tools/balans.py` för att se hur lång tid en smart spelare behöver för att nå enhörningen, UFO:t och blåvalen (varje hage har sin egen plånbok i simuleringen). Ändra `income` i `game.js`, kör igen och se vad som händer.
 
 ## Att prova
 

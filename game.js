@@ -22,7 +22,15 @@ const svgs = {
   bluewhale:`<svg viewBox="0 0 120 90"><path d="M42,32Q38,16 30,12M42,32Q48,16 56,12" stroke="#81d4fa" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M12,56C12,36 46,30 76,36C94,40 102,48 108,46L114,34L118,60L108,58C98,72 60,76 32,70C18,66 12,62 12,56Z" fill="#1e88e5"/><path d="M18,60C40,72 80,72 104,58C86,74 40,78 18,60Z" fill="#90caf9"/><path d="M108,46C112,38 116,34 118,30C115,44 115,52 118,64C113,60 110,54 108,50Z" fill="#1565c0"/><path d="M58,62C62,70 74,72 78,66Z" fill="#1565c0"/><circle cx="32" cy="52" r="3.5" fill="#fff"/><circle cx="31" cy="52" r="1.8" fill="#111"/><path d="M16,60Q26,64 36,62" stroke="#0d47a1" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`
 };
 
-let coins = 0;
+// Varje hage har sin egen valuta: djuren i hagen kostar den och ger den.
+// Mynt behövs bara på gården och för att låsa upp de andra hagarna.
+const CURRENCIES = {
+  coins: {icon:"💰", name:"mynt"},
+  stars: {icon:"⭐", name:"stjärntoken"},
+  sand:  {icon:"🐚", name:"sand dollars"}
+};
+const wallet = {coins:0, stars:0, sand:0};
+const fmt = n => n.toLocaleString('sv-SE');
 let bannerTimeout = null;
 
 // Takten i spelet: ett djur betalar tillbaka sitt pris på ungefär
@@ -61,9 +69,12 @@ const aquaticAnimals = [
 // En "hage" är en plats där djur bor. Allt som skiljer hagarna åt står här,
 // så att koden slipper fråga "är det rymden?" på massor av ställen.
 // Vill man ha en ny hage lägger man till en rad här.
+// currency = vilken valuta djuren i hagen kostar och ger (se CURRENCIES).
+// Rymdhagen och akvariet ger en startsumma när de låses upp (priset på det
+// billigaste djuret), annars skulle man sitta fast utan valuta att köpa för.
 const HABITATS = {
   farm: {
-    id: "farm", list: farmAnimals,
+    id: "farm", name: "Gården", currency: "coins", jobsLabel: "🌾 Gården", jobClass: "job-btn", list: farmAnimals,
     pastureId: "farm-pasture", emptyId: "farm-empty", shopId: "farm-shop",
     unlocked: true,         // gården är alltid öppen
     clickValue: 1,          // mynt per klick på ett vanligt djur
@@ -72,7 +83,7 @@ const HABITATS = {
     cardClass: "card", buttonClass: "btn"
   },
   space: {
-    id: "space", list: spaceAliens,
+    id: "space", name: "Rymdhagen", currency: "stars", jobsLabel: "🚀 Rymden", jobClass: "job-btn space-job", list: spaceAliens,
     pastureId: "space-pasture", emptyId: "space-empty", shopId: "space-shop",
     unlocked: false, unlockCost: 1000,   // pris för att låsa upp hagen
     unlockBoxId: "space-unlock-box", sectionId: "space-section", shopWrapId: "space-shop-wrap", unlockBtnId: "unlock-space-btn",
@@ -82,7 +93,7 @@ const HABITATS = {
     cardClass: "card space-card", buttonClass: "btn space-btn"
   },
   aquarium: {
-    id: "aquarium", list: aquaticAnimals,
+    id: "aquarium", name: "Akvariet", currency: "sand", jobsLabel: "🌊 Akvariet", jobClass: "job-btn aqua-job", list: aquaticAnimals,
     pastureId: "aquarium-pasture", emptyId: "aquarium-empty", shopId: "aquarium-shop",
     unlocked: false, unlockCost: 15000,
     unlockBoxId: "aquarium-unlock-box", sectionId: "aquarium-section", shopWrapId: "aquarium-shop-wrap", unlockBtnId: "unlock-aquarium-btn",
@@ -95,8 +106,39 @@ const HABITATS = {
 // Alla djur i alla hagar i en enda lista.
 const allAnimals = () => Object.values(HABITATS).flatMap(h => h.list);
 
+// Jobben. Det finns fyra sorters minispel (kind) och varje hage har sin egen
+// version av alla fyra, med egna bilder och texter. Jobbet ger hagens valuta.
+//   wood   = stoppa markören i det gröna    weed  = klicka 6 saker snabbt
+//   water  = klicka snabbt tills det är fullt   market = räkna ihop
+// Vill man ha ett nytt jobb lägger man till en rad här.
+const JOBS = [
+  {id:"wood", habitat:"farm", kind:"wood", icon:"🪵", name:"Klyv ved", hint:"Tajming", title:"🪵 Stoppa yxan i det gröna!", button:"✋ Klyv nu!", ok:"✅ Perfekt vedklyvning!", miss:"❌ Du missade!"},
+  {id:"weed", habitat:"farm", kind:"weed", icon:"🌿", name:"Rensa ogräs", hint:"Reaktion", title:"🌿 Klicka 6 ogräs", cell:"🌿", ok:"✅ Ogräset rensat!"},
+  {id:"water", habitat:"farm", kind:"water", icon:"🪣", name:"Pumpa vatten", hint:"Klicka snabbt", title:"🪣 Fyll hinken", button:"💧 Pumpa!", ok:"✅ Hinken är full!"},
+  {id:"market", habitat:"farm", kind:"market", icon:"🧺", name:"Räkna skörden", hint:"Huvudräkning", title:"🧺 Räkna skörden", item:"morötter", ok:"✅ Rätt räknat!"},
+
+  {id:"meteor", habitat:"space", kind:"wood", icon:"☄️", name:"Fånga meteoriten", hint:"Tajming", title:"☄️ Skjut när meteoriten är i det gröna!", button:"🔫 Skjut!", ok:"✅ Träff! Meteoriten är fångad!", miss:"❌ Du missade meteoriten!"},
+  {id:"stardust", habitat:"space", kind:"weed", icon:"⭐", name:"Plocka stjärnstoft", hint:"Reaktion", title:"⭐ Klicka 6 stjärnor", cell:"⭐", ok:"✅ Stjärnstoftet är plockat!"},
+  {id:"rocket", habitat:"space", kind:"water", icon:"🚀", name:"Ladda raketen", hint:"Klicka snabbt", title:"🚀 Ladda raketen", button:"⚡ Ladda!", ok:"✅ Raketen är laddad!"},
+  {id:"stars", habitat:"space", kind:"market", icon:"🔭", name:"Räkna stjärnor", hint:"Huvudräkning", title:"🔭 Räkna stjärnorna", item:"stjärnor", ok:"✅ Rätt räknat!"},
+
+  {id:"fishing", habitat:"aquarium", kind:"wood", icon:"🎣", name:"Fiska", hint:"Tajming", title:"🎣 Dra upp när fisken nappar i det gröna!", button:"🎣 Dra upp!", ok:"✅ Napp! Du fick en fisk!", miss:"❌ Fisken slank iväg!"},
+  {id:"shells", habitat:"aquarium", kind:"weed", icon:"🐚", name:"Samla snäckor", hint:"Reaktion", title:"🐚 Klicka 6 snäckor", cell:"🐚", ok:"✅ Snäckorna är samlade!"},
+  {id:"bubbles", habitat:"aquarium", kind:"water", icon:"🫧", name:"Pumpa luft", hint:"Klicka snabbt", title:"🫧 Fyll luftpumpen", button:"🫧 Pumpa!", ok:"✅ Luftpumpen är full!"},
+  {id:"fishcount", habitat:"aquarium", kind:"market", icon:"🐟", name:"Räkna fiskar", hint:"Huvudräkning", title:"🐟 Räkna fiskarna", item:"fiskar", ok:"✅ Rätt räknat!"}
+];
+
 const entities = [];
-let activeJob=null, timer=null, frame=null, mPos=0, dir=1, spd=1.7, tStart=40, tWidth=22, weeds=0, weedIdx=-1, water=0, mathAns=0;
+let currentJob=null, activeJob=null, timer=null, frame=null, mPos=0, dir=1, spd=1.7, tStart=40, tWidth=22, weeds=0, weedIdx=-1, water=0, mathAns=0;
+
+function showGiftBanner(text) {
+  const b = document.getElementById("rarity-banner");
+  b.className = "banner-gift";
+  b.innerText = text;
+  b.style.display = "block";
+  clearTimeout(bannerTimeout);
+  bannerTimeout = setTimeout(() => { b.style.display = "none"; }, 5000);
+}
 
 function showRarityBanner(name, tier) {
   const b = document.getElementById("rarity-banner");
@@ -122,7 +164,7 @@ let resetting = false;
 // Samlar allt som ska sparas i ett enda objekt.
 function buildSaveData() {
   const pick = a => ({id:a.id, count:a.count, bronzeCount:a.bronzeCount, silverCount:a.silverCount, goldCount:a.goldCount, robotCount:a.robotCount, cost:a.cost});
-  const data = {coins};
+  const data = {...wallet};  // coins, stars och sand
   // Vilka hagar som är upplåsta, t.ex. spaceUnlocked och aquariumUnlocked.
   for (const h of Object.values(HABITATS)) if (h.unlockCost) data[h.id + "Unlocked"] = h.unlocked;
   for (const h of Object.values(HABITATS)) data[h.id] = h.list.map(pick);
@@ -141,7 +183,8 @@ function loadGame() {
     const raw = localStorage.getItem("djurspel_save");
     if (!raw) return;
     const data = JSON.parse(raw);
-    coins = data.coins || 0;
+    // Gamla sparfiler har bara coins, då blir stars och sand 0.
+    for (const k of Object.keys(wallet)) wallet[k] = data[k] || 0;
     // Visa upplåsta hagar INNAN djuren sätts ut, så att hagen har en storlek.
     for (const h of Object.values(HABITATS)) {
       if (!h.unlockCost) continue;
@@ -176,6 +219,13 @@ function loadGame() {
     };
     // Gamla sparfiler som saknar en hage hoppas över av restoreList.
     for (const h of Object.values(HABITATS)) restoreList(data[h.id], h);
+    // En gammal sparfil kan ha en upplåst hage utan djur. Då fanns ingen egen
+    // valuta när hagen öppnades, så ge startsumman nu.
+    for (const h of Object.values(HABITATS)) {
+      if (h.unlockCost && h.unlocked && wallet[h.currency] === 0 && h.list.every(a => a.count === 0)) {
+        wallet[h.currency] = h.list[0].cost;
+      }
+    }
   } catch(e) {}
 }
 
@@ -225,7 +275,9 @@ function readSaveCode(text) {
     const payload = body.slice(0, dot);
     if (checksum(payload) !== body.slice(dot + 1)) return null;
     const data = JSON.parse(atob(payload));
-    const ok = Number.isFinite(data.coins) && data.coins >= 0 && Array.isArray(data.farm) && Array.isArray(data.space);
+    // stars och sand finns inte i koder från före de egna valutorna.
+    const moneyOk = k => data[k] === undefined || (Number.isFinite(data[k]) && data[k] >= 0);
+    const ok = Number.isFinite(data.coins) && data.coins >= 0 && moneyOk("stars") && moneyOk("sand") && Array.isArray(data.farm) && Array.isArray(data.space);
     return ok ? data : null;
   } catch(e) {
     return null;
@@ -320,7 +372,7 @@ function spawnEntity(item, habitat, tier = "normal") {
     pop.style.left = (ent.x + item.size*0.35) + "px";
     pop.style.top = (ent.y - 10) + "px";
     box.appendChild(pop);
-    coins += habitat.clickValue * TIER_MULT[tier];
+    wallet[habitat.currency] += habitat.clickValue * TIER_MULT[tier];
     updateUI();
     setTimeout(() => pop.remove(), 900);
   };
@@ -381,20 +433,51 @@ function showHabitat(h) {
   document.getElementById(h.unlockBoxId).style.display = "none";
   document.getElementById(h.sectionId).style.display = "block";
   document.getElementById(h.shopWrapId).style.display = "block";
+  document.getElementById("jobs-" + h.id).style.display = "block";
+  document.getElementById("wallet-" + h.currency).style.display = "inline";
 }
 
+// Att låsa upp en hage kostar alltid mynt. Sedan får man en startsumma i
+// hagens egen valuta så att man kan köpa sitt första djur.
 function unlockHabitat(id) {
   const h = HABITATS[id];
-  if (h.unlocked || coins < h.unlockCost) return;
-  coins -= h.unlockCost;
+  if (h.unlocked || wallet.coins < h.unlockCost) return;
+  wallet.coins -= h.unlockCost;
   h.unlocked = true;
+  const gift = h.list[0].cost;
+  wallet[h.currency] += gift;
+  showGiftBanner(`🎁 ${h.name} är öppen! Du fick ${fmt(gift)} ${CURRENCIES[h.currency].icon} ${CURRENCIES[h.currency].name} att börja med.`);
   showHabitat(h);
   saveGame();
   updateUI();
 }
 
-function startJob(type) {
+// Bygger jobbknapparna, en grupp per hage. Grupperna för låsta hagar göms.
+function buildJobs() {
+  const box = document.getElementById("job-buttons");
+  for (const h of Object.values(HABITATS)) {
+    const cur = CURRENCIES[h.currency];
+    const group = document.createElement("div");
+    group.id = "jobs-" + h.id;
+    group.className = "job-group";
+    if (h.unlockCost) group.style.display = "none";
+    group.innerHTML = `<h4>${h.jobsLabel} <small>· tjänar ${cur.icon} ${cur.name}</small></h4><div class="job-row"></div>`;
+    const row = group.querySelector(".job-row");
+    JOBS.filter(j => j.habitat === h.id).forEach(job => {
+      const b = document.createElement("button");
+      b.className = h.jobClass;
+      b.innerHTML = `<span>${job.icon}</span><strong>${job.name}</strong><small>${job.hint}</small>`;
+      b.onclick = () => startJob(job);
+      row.appendChild(b);
+    });
+    box.appendChild(group);
+  }
+}
+
+function startJob(job) {
   if (activeJob) return;
+  currentJob = job;
+  const type = job.kind;
   activeJob = type;
   document.getElementById("job-buttons").style.display = "none";
   document.getElementById("work-feedback").innerText = "";
@@ -402,6 +485,8 @@ function startJob(type) {
 
   if (type === "wood") {
     document.getElementById("game-wood").style.display = "block";
+    document.getElementById("wood-title").innerText = job.title;
+    document.getElementById("wood-btn").innerText = job.button;
     tWidth = Math.floor(Math.random()*8)+18;
     tStart = Math.floor(Math.random()*(90-tWidth))+5;
     spd = 1.5 + Math.random()*0.8;
@@ -410,6 +495,7 @@ function startJob(type) {
     mPos = 0; dir = 1; lastWoodTime = performance.now(); animWood();
   } else if (type === "weed") {
     document.getElementById("game-weed").style.display = "block";
+    document.getElementById("weed-title").innerText = job.title;
     weeds = 0; document.getElementById("weed-score").innerText = "0";
     const g = document.getElementById("weed-grid"); g.innerHTML = "";
     for(let i=0;i<9;i++){
@@ -421,6 +507,8 @@ function startJob(type) {
     timer = setInterval(()=>{ t-=0.1; if(t<=0) endJob(false,"⏰ Tiden tog slut!"); else document.getElementById("weed-time").innerText=t.toFixed(1); },100);
   } else if (type === "water") {
     document.getElementById("game-water").style.display = "block";
+    document.getElementById("water-title").innerText = job.title;
+    document.getElementById("pump-btn").innerText = job.button;
     water = 0; document.getElementById("pump-fill").style.width = "0%";
     let t = 5.0; document.getElementById("water-time").innerText = t.toFixed(1);
     timer = setInterval(()=>{
@@ -429,15 +517,16 @@ function startJob(type) {
     },100);
   } else if (type === "market") {
     document.getElementById("game-market").style.display = "block";
+    document.getElementById("math-title").innerText = job.title;
     const a = Math.floor(Math.random()*14)+6, b = Math.floor(Math.random()*14)+4;
     mathAns = a + b;
-    document.getElementById("math-q").innerText = `${a} morötter + ${b} morötter = ?`;
+    document.getElementById("math-q").innerText = `${a} ${job.item} + ${b} ${job.item} = ?`;
     const opts = new Set([mathAns]);
     while(opts.size<3){ const o = mathAns + (Math.floor(Math.random()*7)+1)*(Math.random()>.5?1:-1); if(o>0) opts.add(o); }
     const od = document.getElementById("math-opts"); od.innerHTML = "";
     Array.from(opts).sort(()=>Math.random()-.5).forEach(v=>{
       const b = document.createElement("button"); b.className="btn"; b.style.background="#1976d2"; b.innerText=v;
-      b.onclick = ()=> endJob(v===mathAns, v===mathAns?"✅ Rätt räknat!":"❌ Fel svar!", 1.6);
+      b.onclick = ()=> endJob(v===mathAns, v===mathAns?job.ok:"❌ Fel svar!", 1.6);
       od.appendChild(b);
     });
     let t = 7.0; document.getElementById("math-time").innerText = t.toFixed(1);
@@ -448,11 +537,13 @@ function startJob(type) {
 function endJob(ok, msg, mult=1) {
   clearInterval(timer); cancelAnimationFrame(frame); activeJob = null;
   document.querySelectorAll(".panel").forEach(p => p.style.display = "none");
-  document.getElementById("job-buttons").style.display = "flex";
+  document.getElementById("job-buttons").style.display = "block";
   const fb = document.getElementById("work-feedback");
   if (ok) {
-    const rew = Math.round((5 + Math.floor(getIncome()*0.25))*mult);
-    coins += rew; fb.style.color = "#2e7d32"; fb.innerText = `${msg} (+${rew.toLocaleString('sv-SE')} 💰)`;
+    // Jobbet ger hagens egen valuta, och mer ju mer hagens djur redan ger.
+    const h = HABITATS[currentJob.habitat];
+    const rew = Math.round((5 + Math.floor(habitatIncome(h)*0.25))*mult);
+    wallet[h.currency] += rew; fb.style.color = "#2e7d32"; fb.innerText = `${msg} (+${fmt(rew)} ${CURRENCIES[h.currency].icon})`;
     saveGame();
   } else {
     fb.style.color = "#d32f2f"; fb.innerText = msg;
@@ -469,15 +560,15 @@ function animWood(now = performance.now()){
   document.getElementById("marker").style.left = mPos+"%";
   frame = requestAnimationFrame(animWood);
 }
-function stopWood(){ if(activeJob==="wood") endJob(mPos+1.5>=tStart && mPos+1.5<=tStart+tWidth, mPos+1.5>=tStart && mPos+1.5<=tStart+tWidth?"✅ Perfekt vedklyvning!":"❌ Du missade!", 1.2); }
-function nextWeed(){ for(let i=0;i<9;i++) document.getElementById("w-"+i).innerText=""; let n; do{n=Math.floor(Math.random()*9);}while(n===weedIdx); weedIdx=n; document.getElementById("w-"+n).innerText="🌿"; }
-function clickWeed(i){ if(activeJob==="weed" && i===weedIdx){ weeds++; document.getElementById("weed-score").innerText=weeds; if(weeds>=6) endJob(true,"✅ Ogräset rensat!",1.4); else nextWeed(); } }
-function pump(){ if(activeJob==="water"){ water+=11; document.getElementById("pump-fill").style.width=Math.min(100,water)+"%"; if(water>=100) endJob(true,"✅ Hinken är full!",1.0); } }
+function stopWood(){ if(activeJob==="wood"){ const hit = mPos+1.5>=tStart && mPos+1.5<=tStart+tWidth; endJob(hit, hit?currentJob.ok:currentJob.miss, 1.2); } }
+function nextWeed(){ for(let i=0;i<9;i++) document.getElementById("w-"+i).innerText=""; let n; do{n=Math.floor(Math.random()*9);}while(n===weedIdx); weedIdx=n; document.getElementById("w-"+n).innerText=currentJob.cell; }
+function clickWeed(i){ if(activeJob==="weed" && i===weedIdx){ weeds++; document.getElementById("weed-score").innerText=weeds; if(weeds>=6) endJob(true,currentJob.ok,1.4); else nextWeed(); } }
+function pump(){ if(activeJob==="water"){ water+=11; document.getElementById("pump-fill").style.width=Math.min(100,water)+"%"; if(water>=100) endJob(true,currentJob.ok,1.0); } }
 
 function buy(habitat, idx) {
   const item = habitat.list[idx];
-  if (coins >= item.cost) {
-    coins -= item.cost;
+  if (wallet[habitat.currency] >= item.cost) {
+    wallet[habitat.currency] -= item.cost;
     item.count++;
     const roll = Math.random();
     let tier = "normal";
@@ -513,13 +604,12 @@ function animalIncome(a) {
   return a.income * (normal * TIER_MULT.normal + a.bronzeCount * TIER_MULT.bronze + a.silverCount * TIER_MULT.silver + a.goldCount * TIER_MULT.gold + a.robotCount * TIER_MULT.robot);
 }
 
-function getIncome() {
-  return allAnimals().reduce((s,a)=>s + animalIncome(a), 0);
+// Hur mycket hagens djur ger per sekund, i hagens egen valuta.
+function habitatIncome(h) {
+  return h.list.reduce((s,a)=>s + animalIncome(a), 0);
 }
 
 function updateUI() {
-  document.getElementById("coins").innerText = coins.toLocaleString('sv-SE');
-  document.getElementById("income").innerText = getIncome().toLocaleString('sv-SE');
   const sum = (list, field) => list.reduce((s,a)=>s+a[field],0);
   document.getElementById("total-animals").innerText = sum(HABITATS.farm.list, "count");
   document.getElementById("total-aliens").innerText = sum(HABITATS.space.list, "count");
@@ -534,7 +624,9 @@ function updateUI() {
   document.getElementById("total-robot").innerText = totalRobot;
 
   for (const h of Object.values(HABITATS)) {
-    if (h.unlockCost && !h.unlocked) document.getElementById(h.unlockBtnId).disabled = coins < h.unlockCost;
+    setText(document.getElementById("cur-" + h.currency), fmt(wallet[h.currency]));
+    setText(document.getElementById("inc-" + h.currency), fmt(habitatIncome(h)));
+    if (h.unlockCost && !h.unlocked) document.getElementById(h.unlockBtnId).disabled = wallet.coins < h.unlockCost;
   }
 
   const renderBadges = (a) => {
@@ -554,8 +646,8 @@ function updateUI() {
     setText(c.count, a.count);
     const badges = renderBadges(a);
     if (c.badges.innerHTML !== badges) c.badges.innerHTML = badges;
-    setText(c.btn, `Köp (${a.cost.toLocaleString('sv-SE')} 💰)`);
-    c.btn.disabled = coins < a.cost;
+    setText(c.btn, `Köp (${fmt(a.cost)} ${c.icon})`);
+    c.btn.disabled = wallet[c.currency] < a.cost;
   });
 }
 
@@ -568,21 +660,23 @@ function setText(el, text) {
 const shopCards = [];
 function buildShop(habitat) {
   const shop = document.getElementById(habitat.shopId);
+  const cur = CURRENCIES[habitat.currency];
   shop.innerHTML = "";
   habitat.list.forEach((a, i) => {
     const card = document.createElement("div");
     card.className = habitat.cardClass;
-    card.innerHTML = `<div class="art">${svgs[a.id]}</div><strong>${a.name}</strong> (x<span class="count"></span>)<span class="badges"></span><br><small>+${a.income.toLocaleString('sv-SE')} 💰/sek</small><br><br><button class="${habitat.buttonClass}"></button>`;
+    card.innerHTML = `<div class="art">${svgs[a.id]}</div><strong>${a.name}</strong> (x<span class="count"></span>)<span class="badges"></span><br><small>+${fmt(a.income)} ${cur.icon}/sek</small><br><br><button class="${habitat.buttonClass}"></button>`;
     const btn = card.querySelector("button");
     btn.onclick = () => buy(habitat, i);
     shop.appendChild(card);
-    shopCards.push({animal: a, count: card.querySelector(".count"), badges: card.querySelector(".badges"), btn});
+    shopCards.push({animal: a, currency: habitat.currency, icon: cur.icon, count: card.querySelector(".count"), badges: card.querySelector(".badges"), btn});
   });
 }
 
 for (const h of Object.values(HABITATS)) buildShop(h);
+buildJobs();
 loadGame();
-setInterval(()=>{ coins += getIncome(); saveGame(); updateUI(); }, 1000);
+setInterval(()=>{ for (const h of Object.values(HABITATS)) wallet[h.currency] += habitatIncome(h); saveGame(); updateUI(); }, 1000);
 updateUI();
 loopEntities();
 

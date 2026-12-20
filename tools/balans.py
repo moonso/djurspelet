@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Hur snabbt går spelet? Simulerar en smart spelare som alltid köper det
-djur som betalar tillbaka sig snabbast, och skriver ut när hen når delmålen.
+djur som betalar tillbaka sig snabbast i varje hage, och skriver ut när hen når delmålen.
 
 Kör:   python3 tools/balans.py
 Läser priser och inkomster direkt från game.js, så ändrar du siffrorna där
@@ -25,30 +25,39 @@ def las_djur():
     return {h: [(i, int(c), int(inc)) for i, c, inc in las_lista(src, n)] for h, n in hagar.items()}
 
 def simulera(djur, timmar=40):
+    """Tre var sin plånbok: mynt (gården), stjärntoken (rymden) och sand dollars
+    (akvariet). Hagarna låses upp med mynt och ger då en startsumma i sin egen valuta."""
     uppl = {"farm": True, "space": False, "aquarium": False}
-    items = [dict(h=h, id=i, cost=c, inc=inc) for h, l in djur.items() for i, c, inc in l]
-    t = coins = income = 0.0
+    plan = {h: 0.0 for h in djur}                    # pengar i hagens egen valuta
+    inkomst = {h: 0.0 for h in djur}
+    items = {h: [dict(id=i, cost=c, inc=inc) for i, c, inc in l] for h, l in djur.items()}
+    t = 0
     delmal = {}
     def notera(namn):
         delmal.setdefault(namn, t)
     while t < timmar * 3600:
         for h, pris in UPPLASNING.items():
-            if not uppl[h] and coins >= pris:
-                coins -= pris; uppl[h] = True; notera("låser upp " + h)
-        bast = min((x for x in items if uppl[x["h"]]), key=lambda x: x["cost"] / x["inc"])
-        if income == 0:                       # de första mynten klickar man ihop (1 per sekund)
-            if coins < bast["cost"]:
-                coins += 1; t += 1; continue
-            vantetid = 0
-        else:
-            vantetid = max(0, (bast["cost"] - coins) / income)
-            nasta = [(p - coins) / income for h, p in UPPLASNING.items() if not uppl[h]]
-            if nasta and min(nasta) < vantetid:   # en upplåsning hinner före
-                w = max(0, min(nasta)); t += w; coins += income * w; continue
-        t += vantetid; coins += income * vantetid - bast["cost"]
-        income += bast["inc"]; bast["cost"] = round(bast["cost"] * PRISOKNING)
-        if bast["id"] in ("unicorn", "ufo", "bluewhale"):
-            notera("första " + bast["id"])
+            if not uppl[h] and plan["farm"] >= pris:
+                plan["farm"] -= pris; uppl[h] = True
+                plan[h] += items[h][0]["cost"]       # startsumman
+                notera("låser upp " + h)
+        for h in djur:
+            if not uppl[h]:
+                continue
+            bast = min(items[h], key=lambda x: x["cost"] / x["inc"])
+            vantar_upplasning = h == "farm" and any(
+                not uppl[k] and inkomst["farm"] > 0 and (p - plan["farm"]) / inkomst["farm"] < (bast["cost"] - plan["farm"]) / inkomst["farm"]
+                for k, p in UPPLASNING.items())
+            if plan[h] >= bast["cost"] and not vantar_upplasning:
+                plan[h] -= bast["cost"]; inkomst[h] += bast["inc"]
+                bast["cost"] = round(bast["cost"] * PRISOKNING)
+                if bast["id"] in ("unicorn", "ufo", "bluewhale"):
+                    notera("första " + bast["id"])
+        if inkomst["farm"] == 0:                     # de första mynten klickar man ihop (1 per sekund)
+            plan["farm"] += 1
+        for h in djur:
+            plan[h] += inkomst[h]
+        t += 1
     return delmal
 
 def tid(s):

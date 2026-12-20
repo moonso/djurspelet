@@ -37,7 +37,7 @@
   </div>
 </div>
 <h1>🐾 Djurgården & 🚀 Rymdhagen</h1>
-<div id="stats">💰 Mynt: <strong id="coins">0</strong> | 📈 Inkomst: <strong id="income">0</strong>/sek | 🐾 Djur: <strong id="total-animals">0</strong> | 👽 Aliens: <strong id="total-aliens">0</strong> | 🐠 Vattendjur: <strong id="total-aquatic">0</strong> | 🥉 Brons: <strong id="total-bronze">0</strong> | 🥈 Silver: <strong id="total-silver">0</strong> | 🥇 Guld: <strong id="total-gold">0</strong> | 🤖 Robot: <strong id="total-robot">0</strong> <button class="btn" style="background:#ef5350;padding:4px 10px;font-size:.8em;margin-left:8px" onclick="resetSave()">Nollställ</button> <button class="btn" style="background:#5c6bc0;padding:4px 10px;font-size:.8em;margin-left:4px" onclick="openTransferDialog()">📦 Flytta gård</button></div>
+<div id="stats"><span id="wallet-coins">💰 Mynt: <strong id="cur-coins">0</strong> <small>(+<span id="inc-coins">0</span>/sek)</small></span><span id="wallet-stars" class="wallet" style="display:none"> | ⭐ Stjärntoken: <strong id="cur-stars">0</strong> <small>(+<span id="inc-stars">0</span>/sek)</small></span><span id="wallet-sand" class="wallet" style="display:none"> | 🐚 Sand dollars: <strong id="cur-sand">0</strong> <small>(+<span id="inc-sand">0</span>/sek)</small></span> | 🐾 Djur: <strong id="total-animals">0</strong> | 👽 Aliens: <strong id="total-aliens">0</strong> | 🐠 Vattendjur: <strong id="total-aquatic">0</strong> | 🥉 Brons: <strong id="total-bronze">0</strong> | 🥈 Silver: <strong id="total-silver">0</strong> | 🥇 Guld: <strong id="total-gold">0</strong> | 🤖 Robot: <strong id="total-robot">0</strong> <button class="btn" style="background:#ef5350;padding:4px 10px;font-size:.8em;margin-left:8px" onclick="resetSave()">Nollställ</button> <button class="btn" style="background:#5c6bc0;padding:4px 10px;font-size:.8em;margin-left:4px" onclick="openTransferDialog()">📦 Flytta gård</button></div>
 
 <div class="pasture-box">
   <div id="farm-pasture" class="pasture">
@@ -48,7 +48,7 @@
 
 <div id="space-unlock-box">
   <h3 style="margin:0 0 6px 0">🚀 Rymdhagen (Låst)</h3>
-  <p style="margin:0 0 12px 0;font-size:.95em">Lås upp en egen rymdhage för att samla utomjordingar och den sällsynta rymdbläckfisken!</p>
+  <p style="margin:0 0 12px 0;font-size:.95em">Lås upp en egen rymdhage för att samla utomjordingar! Här tjänar du ⭐ stjärntoken i stället för mynt, och du får en startsumma när du öppnar den.</p>
   <button id="unlock-space-btn" class="btn space-btn" onclick="unlockHabitat('space')">🛸 Lås upp Rymdhagen (1 000 💰)</button>
 </div>
 
@@ -63,7 +63,7 @@
 
 <div id="aquarium-unlock-box">
   <h3 style="margin:0 0 6px 0">🌊 Akvariet (Låst)</h3>
-  <p style="margin:0 0 12px 0;font-size:.95em">Lås upp ett akvarium för att samla vattendjur, från små sniglar till den enorma blåvalen!</p>
+  <p style="margin:0 0 12px 0;font-size:.95em">Lås upp ett akvarium för att samla vattendjur, från små sniglar till den enorma blåvalen! Här tjänar du 🐚 sand dollars i stället för mynt, och du får en startsumma när du öppnar det.</p>
   <button id="unlock-aquarium-btn" class="btn aqua-btn" onclick="unlockHabitat('aquarium')">🐠 Lås upp Akvariet (15 000 💰)</button>
 </div>
 
@@ -78,17 +78,12 @@
 </div>
 
 <div id="work-area">
-  <h3 style="margin-top:0">🔨 Jobba på gården</h3>
-  <div id="job-buttons">
-    <button class="job-btn" onclick="startJob('wood')"><span>🪵</span><strong>Klyv ved</strong><small>Tajming</small></button>
-    <button class="job-btn" onclick="startJob('weed')"><span>🌿</span><strong>Rensa ogräs</strong><small>Reaktion</small></button>
-    <button class="job-btn" onclick="startJob('water')"><span>🪣</span><strong>Pumpa vatten</strong><small>Klicka snabbt</small></button>
-    <button class="job-btn" onclick="startJob('market')"><span>🧺</span><strong>Räkna skörden</strong><small>Huvudräkning</small></button>
-  </div>
-  <div id="game-wood" class="panel"><p><b>🪵 Stoppa yxan i det gröna!</b></p><div id="track"><div id="target-zone"></div><div id="marker"></div></div><button class="btn" style="background:#ff9800" onclick="stopWood()">✋ Klyv nu!</button></div>
-  <div id="game-weed" class="panel"><p><b>🌿 Klicka 6 ogräs (<span id="weed-score">0</span>/6) på <span id="weed-time">6.0</span>s!</b></p><div id="weed-grid"></div></div>
-  <div id="game-water" class="panel"><p><b>🪣 Fyll hinken på <span id="water-time">5.0</span>s!</b></p><div id="pump-bg"><div id="pump-fill"></div></div><button class="btn" style="background:#0288d1" onclick="pump()">💧 Pumpa!</button></div>
-  <div id="game-market" class="panel"><p><b>🧺 Räkna skörden på <span id="math-time">7.0</span>s!</b></p><div id="math-q" style="font-size:1.3em;font-weight:bold;margin:10px 0"></div><div id="math-opts"></div></div>
+  <h3 style="margin-top:0">🔨 Jobba</h3>
+  <div id="job-buttons"></div>
+  <div id="game-wood" class="panel"><p><b id="wood-title"></b></p><div id="track"><div id="target-zone"></div><div id="marker"></div></div><button id="wood-btn" class="btn" style="background:#ff9800" onclick="stopWood()"></button></div>
+  <div id="game-weed" class="panel"><p><b><span id="weed-title"></span> (<span id="weed-score">0</span>/6) på <span id="weed-time">6.0</span>s!</b></p><div id="weed-grid"></div></div>
+  <div id="game-water" class="panel"><p><b><span id="water-title"></span> på <span id="water-time">5.0</span>s!</b></p><div id="pump-bg"><div id="pump-fill"></div></div><button id="pump-btn" class="btn" style="background:#0288d1" onclick="pump()"></button></div>
+  <div id="game-market" class="panel"><p><b><span id="math-title"></span> på <span id="math-time">7.0</span>s!</b></p><div id="math-q" style="font-size:1.3em;font-weight:bold;margin:10px 0"></div><div id="math-opts"></div></div>
   <div id="work-feedback"></div>
 </div>
 
