@@ -542,7 +542,7 @@ function endJob(ok, msg, mult=1) {
   if (ok) {
     // Jobbet ger hagens egen valuta, och mer ju mer hagens djur redan ger.
     const h = HABITATS[currentJob.habitat];
-    const rew = Math.round((5 + Math.floor(habitatIncome(h)*0.25))*mult);
+    const rew = Math.round((5 + Math.floor(habitatIncome(h)*0.10))*mult);
     wallet[h.currency] += rew; fb.style.color = "#2e7d32"; fb.innerText = `${msg} (+${fmt(rew)} ${CURRENCIES[h.currency].icon})`;
     saveGame();
   } else {
