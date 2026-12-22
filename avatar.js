@@ -46,41 +46,81 @@ const WEAR = [
     + '<path d="M68,51L72,45L76,51M78,51L82,44L86,51M88,51L92,45L96,51" stroke="#ffb300" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M82,82V100" stroke="#00695c" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M79,86L85,88M79,92L85,94" stroke="#ffca28" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="82" cy="68" r="4" fill="#00e5ff"/><circle cx="80.8" cy="66.8" r="1.2" fill="#fff"/><circle cx="82" cy="140" r="3.5" fill="#ff8f00"/>'}
 ];
 const WEAR_SLOTS = ["legs", "feet", "top", "face", "hat", "hand"];  // ritordningen
-const SKINS = ["#ffd9b3", "#f1c27d", "#c68642", "#8d5524"];
-const HAIRS = ["#3e2723", "#f9d65c", "#d84315", "#212121", "#7e57c2"];
+const SKINS = ["#ffe6cc", "#ffd9b3", "#f1c27d", "#e0ac69", "#c68642", "#8d5524", "#5c3317"];
+const HAIRS = ["#3e2723", "#8d6e63", "#f9d65c", "#d84315", "#212121", "#7e57c2", "#ec407a", "#1e88e5"];
+const EYES = ["#5d4037", "#1976d2", "#388e3c", "#78909c", "#212121", "#8e24aa"];
+
+// Frisyrer: back ritas bakom figuren och front ovanpå huvudet. Båda får hårfärgen.
+const SHORT_HAIR = '<path d="M30,34C28,8 72,8 70,34C64,22 56,18 50,20C42,18 34,24 30,34Z"/>';
+const FRINGE = '<path d="M29,36C27,6 73,6 71,36L67,27H33Z"/>';
+const HAIR_STYLES = [
+  {id:"short", name:"Kort", back:"", front:SHORT_HAIR},
+  {id:"long", name:"Långt", back:'<path d="M28,34C26,4 74,4 72,34L76,66Q66,72 60,62H40Q34,72 24,66Z"/>', front:SHORT_HAIR},
+  {id:"tail", name:"Tofs", back:'<path d="M66,22C88,18 86,48 76,60C78,46 74,36 66,34Z"/>', front:SHORT_HAIR + '<circle cx="68" cy="24" r="3.5" fill="#ff4081"/>'},
+  {id:"curly", name:"Lockigt", back:'<circle cx="31" cy="38" r="8"/><circle cx="69" cy="38" r="8"/>', front:'<circle cx="33" cy="27" r="8"/><circle cx="40" cy="18" r="8"/><circle cx="50" cy="15" r="9"/><circle cx="60" cy="18" r="8"/><circle cx="67" cy="27" r="8"/>'},
+  {id:"spiky", name:"Spretigt", tall:true, back:"", front:'<path d="M30,34L27,18L36,21L37,7L46,15L53,4L58,15L68,8L66,21L75,19L70,34C64,22 56,19 50,22C42,19 34,24 30,34Z"/>'},
+  // tall = sticker upp så mycket att den läggs platt under en hatt.
+  {id:"buzz", name:"Snaggat", back:"", front:'<path d="M30,32C30,10 70,10 70,32C66,22 58,19 50,19C42,19 34,22 30,32Z" fill-opacity=".55"/>'},
+  {id:"side", name:"Sidbena", back:"", front:'<path d="M29,36C26,8 74,6 71,36C68,26 64,22 62,20C54,30 40,30 32,28Z"/>'},
+  {id:"fringe", name:"Lugg", back:"", front:FRINGE},
+  {id:"bob", name:"Page", back:'<path d="M28,30C28,6 72,6 72,30L75,52H60V40H40V52H25Z"/>', front:FRINGE},
+  {id:"wavy", name:"Vågigt", back:'<path d="M29,30C26,4 74,4 71,30Q80,38 72,46Q80,56 70,66Q64,60 60,64V40H40V64Q36,60 30,66Q20,56 28,46Q20,38 29,30Z"/>', front:SHORT_HAIR},
+  {id:"verylong", name:"Jättelångt", back:'<path d="M28,34C26,4 74,4 72,34L80,100Q50,112 20,100Z"/>', front:SHORT_HAIR},
+  {id:"tails", name:"Två tofsar", back:'<path d="M32,24C10,24 14,52 22,60C22,48 26,40 34,36ZM68,24C90,24 86,52 78,60C78,48 74,40 66,36Z"/>', front:SHORT_HAIR + '<circle cx="32" cy="24" r="3.5" fill="#ff4081"/><circle cx="68" cy="24" r="3.5" fill="#ff4081"/>'},
+  {id:"braids", name:"Flätor", back:'<circle cx="29" cy="40" r="5"/><circle cx="29" cy="47" r="5"/><circle cx="29" cy="54" r="5"/><circle cx="29" cy="61" r="5"/><circle cx="71" cy="40" r="5"/><circle cx="71" cy="47" r="5"/><circle cx="71" cy="54" r="5"/><circle cx="71" cy="61" r="5"/><circle cx="29" cy="66" r="3.5" fill="#ff4081"/><circle cx="71" cy="66" r="3.5" fill="#ff4081"/>', front:SHORT_HAIR},
+  {id:"dreads", name:"Dreads", back:'<path d="M34,22L24,58M38,20L30,64M62,20L70,64M66,22L76,58M31,28L20,48M69,28L80,48" stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none"/>', front:SHORT_HAIR},
+  {id:"bun", name:"Knut", tall:true, back:"", front:'<circle cx="50" cy="11" r="9"/>' + SHORT_HAIR},
+  {id:"buns", name:"Två knutar", tall:true, back:"", front:'<circle cx="33" cy="17" r="8"/><circle cx="67" cy="17" r="8"/>' + SHORT_HAIR},
+  {id:"afro", name:"Afro", tall:true, back:'<circle cx="50" cy="28" r="29"/>', front:'<path d="M30,34C28,8 72,8 70,34C64,22 36,22 30,34Z"/>'},
+  {id:"mohawk", name:"Tuppkam", tall:true, back:"", front:'<path d="M30,32C30,10 70,10 70,32C66,22 58,19 50,19C42,19 34,22 30,32Z" fill-opacity=".35"/><path d="M44,22L40,4L48,9L50,-2L54,9L62,4L56,22Z"/>'},
+  {id:"quiff", name:"Tupé", tall:true, back:"", front:'<path d="M30,34C24,14 38,2 54,6C66,0 78,8 70,16C72,22 71,28 70,34C66,20 40,18 30,34Z"/>'},
+  {id:"bald", name:"Inget hår", back:"", front:""}
+];
 
 // Det här sparas tillsammans med gården.
 // place = vilken hage figuren går i.
-const avatar = {skin: SKINS[0], hair: HAIRS[0], owned: [], wearing: {}, place: "farm"};
+const avatar = {skin: "#ffd9b3", hair: HAIRS[0], eyes: EYES[0], style: "short", owned: [], wearing: {}, place: "farm"};
+
+const isColor = c => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c);
 
 // Läser in en sparad figur. Okända saker och konstiga värden hoppas över.
 function restoreAvatar(saved) {
   if (!saved) return;
   if (["farm", "space", "aquarium"].includes(saved.place)) avatar.place = saved.place;
-  if (SKINS.includes(saved.skin)) avatar.skin = saved.skin;
-  if (HAIRS.includes(saved.hair)) avatar.hair = saved.hair;
+  // Hud och hår kan komma från färghjulet, så alla färger på formen #rrggbb går bra.
+  if (isColor(saved.skin)) avatar.skin = saved.skin;
+  if (isColor(saved.hair)) avatar.hair = saved.hair;
+  if (EYES.includes(saved.eyes)) avatar.eyes = saved.eyes;
+  if (HAIR_STYLES.some(s => s.id === saved.style)) avatar.style = saved.style;
   avatar.owned = WEAR.map(w => w.id).filter(id => Array.isArray(saved.owned) && saved.owned.includes(id));
   for (const w of WEAR) {
     if (saved.wearing?.[w.slot] === w.id && avatar.owned.includes(w.id)) avatar.wearing[w.slot] = w.id;
   }
   drawAvatar();
+  markChoices();
 }
 
 function avatarSvg() {
-  const {skin, hair} = avatar;
+  const {skin, hair, eyes} = avatar;
+  const style = HAIR_STYLES.find(s => s.id === avatar.style);
+  // Höga frisyrer sticker ut genom hattar, så under en hatt ligger håret platt.
+  const hat = avatar.wearing.hat;
+  const front = style.tall && hat && hat !== "antenna" ? SHORT_HAIR : style.front;
+  const eye = x => `<circle cx="${x}" cy="34" r="3.5" fill="${eyes}"/><circle cx="${x}" cy="34" r="1.5" fill="#111"/><circle cx="${x + 1}" cy="33" r=".9" fill="#fff"/>`;
   const worn = WEAR_SLOTS.map(slot => {
     const item = WEAR.find(w => w.id === avatar.wearing[slot]);
     return item ? item.svg : "";
   }).join("");
   return `<svg viewBox="0 0 100 150" role="img" aria-label="Min figur">
     <ellipse cx="50" cy="143" rx="28" ry="5" fill="rgba(0,0,0,.15)"/>
+    <g fill="${hair}" color="${hair}">${style.back}</g>
     <path d="M42,96V138M58,96V138" stroke="${skin}" stroke-width="10" stroke-linecap="round"/>
     <path d="M36,64L22,91M64,64L78,91" stroke="${skin}" stroke-width="8" stroke-linecap="round"/>
     <rect x="34" y="56" width="32" height="40" rx="6" fill="#fafafa" stroke="#cfd8dc"/>
     <path d="M34,90H66L64,108H52L50,100L48,108H36Z" fill="#90a4ae"/>
     <circle cx="50" cy="34" r="20" fill="${skin}"/>
-    <path d="M30,34C28,8 72,8 70,34C64,22 56,18 50,20C42,18 34,24 30,34Z" fill="${hair}"/>
-    <circle cx="42" cy="34" r="2.5" fill="#111"/><circle cx="58" cy="34" r="2.5" fill="#111"/>
+    <g fill="${hair}" color="${hair}">${front}</g>
+    ${eye(42)}${eye(58)}
     <path d="M43,43Q50,49 57,43" stroke="#8d3b2f" stroke-width="2" fill="none" stroke-linecap="round"/>
     ${worn}
   </svg>`;
@@ -181,19 +221,135 @@ function useWear(item) {
   updateUI();
 }
 
+// Knapparna för utseendet. Den valda knappen får en markering.
+const choiceButtons = [];
+function addChoice(boxId, key, value, label) {
+  const b = document.createElement("button");
+  b.setAttribute("aria-label", label);
+  b.onclick = () => { avatar[key] = value; openPicker(); drawAvatar(); markChoices(); saveGame(); };
+  document.getElementById(boxId).appendChild(b);
+  choiceButtons.push({b, key, value});
+  return b;
+}
+function markChoices() {
+  for (const {b, key, value} of choiceButtons) b.setAttribute("aria-pressed", avatar[key] === value);
+  drawStyleButtons();
+  // Regnbågsknappen markeras när färgen kommer från färghjulet.
+  for (const {b, key, colors} of wheelButtons) b.setAttribute("aria-pressed", !colors.includes(avatar[key]));
+}
+
+// Varje frisyrknapp visar ett huvud med den frisyren, i din hud- och hårfärg.
+function drawStyleButtons() {
+  const {skin, hair} = avatar;
+  for (const {b, key, value} of choiceButtons) {
+    if (key !== "style") continue;
+    const style = HAIR_STYLES.find(s => s.id === value);
+    b.innerHTML = `<svg viewBox="14 -4 72 72"><g fill="${hair}" color="${hair}">${style.back}</g>
+      <circle cx="50" cy="34" r="20" fill="${skin}"/><g fill="${hair}" color="${hair}">${style.front}</g>
+      <circle cx="42" cy="34" r="2.5" fill="#111"/><circle cx="58" cy="34" r="2.5" fill="#111"/>
+      <path d="M43,43Q50,49 57,43" stroke="#8d3b2f" stroke-width="2" fill="none"/></svg>`;
+  }
+}
+
+// ---- Färghjulet ----
+// Vinkeln i hjulet är kulören, avståndet från mitten är hur stark färgen är
+// och reglaget under är hur ljus den är (HSV).
+const wheelButtons = [];
+const picker = {key: null, h: 0, s: 0, v: 1};
+
+function hsvToHex(h, s, v) {
+  const f = n => {
+    const k = (n + h / 60) % 6;
+    const c = v - v * s * Math.max(0, Math.min(k, 4 - k, 1));
+    return Math.round(c * 255).toString(16).padStart(2, "0");
+  };
+  return "#" + f(5) + f(3) + f(1);
+}
+
+function hexToHsv(hex) {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const v = Math.max(r, g, b), d = v - Math.min(r, g, b);
+  let h = 0;
+  if (d) h = v === r ? (g - b) / d : v === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return {h: (h * 60 + 360) % 360, s: v ? d / v : 0, v};
+}
+
+// Ritar pricken på hjulet och mörklägger hjulet lika mycket som färgen.
+function showPicker() {
+  const a = picker.h * Math.PI / 180;
+  const mark = document.getElementById("wheel-mark");
+  mark.style.left = 50 + Math.sin(a) * picker.s * 50 + "%";
+  mark.style.top = 50 - Math.cos(a) * picker.s * 50 + "%";
+  mark.style.background = avatar[picker.key];
+  document.getElementById("wheel-shade").style.opacity = (1 - picker.v) / 2;   // bara halvvägs, så att färgerna syns
+  document.getElementById("wheel-light").value = Math.round(picker.v * 100);
+}
+
+function pickColor() {
+  avatar[picker.key] = hsvToHex(picker.h, picker.s, picker.v);
+  drawAvatar();
+  markChoices();
+  showPicker();
+}
+
+// Öppnar hjulet för hud eller hår. Utan key, eller en gång till på samma knapp, stängs det.
+// Medan hjulet är framme göms knapparna och affären, så att allt får plats.
+function openPicker(key) {
+  picker.key = key && key !== picker.key ? key : null;
+  document.getElementById("color-picker").style.display = picker.key ? "flex" : "none";
+  for (const id of ["avatar-choices", "avatar-shop"]) document.getElementById(id).style.display = picker.key ? "none" : "";
+  if (!picker.key) return;
+  Object.assign(picker, hexToHsv(avatar[picker.key]), {first: true});
+  document.getElementById("picker-title").textContent = picker.key === "skin" ? "Hudfärg" : "Hårfärg";
+  showPicker();
+}
+
+function buildPicker() {
+  const wheel = document.getElementById("color-wheel");
+  const move = e => {
+    const r = wheel.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width * 2 - 1, y = (e.clientY - r.top) / r.height * 2 - 1;
+    picker.h = (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360;
+    picker.s = Math.min(1, Math.hypot(x, y));
+    // Var färgen mörk blir första trycket ljust, så att man ser vad man valde.
+    // Sedan kan man göra den mörkare med reglaget.
+    if (picker.first && picker.v < .7) picker.v = 1;
+    picker.first = false;
+    pickColor();
+  };
+  wheel.addEventListener("pointerdown", e => { wheel.setPointerCapture(e.pointerId); move(e); });
+  wheel.addEventListener("pointermove", e => { if (wheel.hasPointerCapture(e.pointerId)) move(e); });
+  wheel.addEventListener("pointerup", () => saveGame());
+  wheel.addEventListener("pointercancel", () => saveGame());
+  const light = document.getElementById("wheel-light");
+  light.addEventListener("input", () => { picker.v = light.value / 100; pickColor(); });
+  light.addEventListener("change", () => saveGame());
+}
+
 const wearButtons = [];
 function buildAvatar() {
-  for (const [boxId, colors, key] of [["avatar-skins", SKINS, "skin"], ["avatar-hairs", HAIRS, "hair"]]) {
-    const box = document.getElementById(boxId);
+  for (const [boxId, colors, key, label] of [["avatar-skins", SKINS, "skin", "Hudfärg"],
+      ["avatar-hairs", HAIRS, "hair", "Hårfärg"], ["avatar-eyes", EYES, "eyes", "Ögonfärg"]]) {
     colors.forEach((color, i) => {
-      const b = document.createElement("button");
+      const b = addChoice(boxId, key, color, `${label} ${i + 1}`);
       b.className = "color-dot";
       b.style.background = color;
-      b.setAttribute("aria-label", `${key === "skin" ? "Hudfärg" : "Hårfärg"} ${i + 1}`);
-      b.onclick = () => { avatar[key] = color; drawAvatar(); saveGame(); };
-      box.appendChild(b);
     });
+    if (key === "eyes") continue;
+    const wheel = document.createElement("button");
+    wheel.className = "color-dot rainbow";
+    wheel.setAttribute("aria-label", `${label}: färghjul`);
+    wheel.onclick = () => openPicker(key);
+    document.getElementById(boxId).appendChild(wheel);
+    wheelButtons.push({b: wheel, key, colors});
   }
+  buildPicker();
+  for (const style of HAIR_STYLES) {
+    const b = addChoice("avatar-styles", "style", style.id, style.name);
+    b.className = "style-btn";
+    b.title = style.name;
+  }
+  markChoices();
   const shop = document.getElementById("avatar-shop");
   for (const item of WEAR) {
     const card = document.createElement("div");
@@ -209,6 +365,7 @@ function buildAvatar() {
 
 // Tar fram eller tar bort menyn, så att figuren inte tar plats på sidan.
 function toggleAvatar(open) {
+  openPicker();
   document.getElementById("avatar-dialog").style.display = open ? "flex" : "none";
 }
 

@@ -52,8 +52,18 @@
       <button class="btn" style="background:#78909c" onclick="toggleAvatar(false)">✖ Stäng</button>
     </div>
     <div id="avatar-view"></div>
+    <div id="avatar-choices">
     <div>Hud: <span id="avatar-skins"></span></div>
     <div>Hår: <span id="avatar-hairs"></span></div>
+    <div id="avatar-styles" aria-label="Frisyr"></div>
+    <div>Ögon: <span id="avatar-eyes"></span></div>
+    </div>
+    <div id="color-picker">
+      <strong id="picker-title"></strong>
+      <div id="color-wheel"><div id="wheel-shade"></div><div id="wheel-mark"></div></div>
+      <label>Mörk <input type="range" id="wheel-light" min="0" max="100"> Ljus</label>
+      <button class="btn" onclick="openPicker()">✔ Klar</button>
+    </div>
     <div id="avatar-shop" class="shop-grid"></div>
   </div>
 </div>
