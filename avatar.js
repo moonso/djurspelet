@@ -65,7 +65,7 @@ const WEAR = [
     + '<path d="M68,51L72,45L76,51M78,51L82,44L86,51M88,51L92,45L96,51" stroke="#ffb300" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M82,82V100" stroke="#00695c" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M79,86L85,88M79,92L85,94" stroke="#ffca28" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="82" cy="68" r="4" fill="#00e5ff"/><circle cx="80.8" cy="66.8" r="1.2" fill="#fff"/><circle cx="82" cy="140" r="3.5" fill="#ff8f00"/>'},
   {id:"flower", name:"Blomma", slot:"hand", cost:60, currency:"coins", view:"64 56 30 40", svg:'<path d="M78,93L80,72" stroke="#43a047" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M79,84Q88,78 89,83Q85,88 79,84Z" fill="#43a047"/><circle cx="80" cy="63" r="5" fill="#f06292"/><circle cx="86" cy="68" r="5" fill="#f06292"/><circle cx="84" cy="75" r="5" fill="#f06292"/><circle cx="76" cy="75" r="5" fill="#f06292"/><circle cx="74" cy="68" r="5" fill="#f06292"/><circle cx="80" cy="70" r="4" fill="#ffeb3b"/>'},
   {id:"icecream", name:"Glass", slot:"hand", cost:100, currency:"coins", view:"64 58 28 38", svg:'<path d="M72,78H86L79,96Z" fill="#d7a15c"/><path d="M74,81L82,89M84,81L76,89" stroke="#a1661f" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="79" cy="75" r="7.5" fill="#f8bbd0"/><circle cx="79" cy="66" r="6" fill="#fff3c4"/><circle cx="79" cy="60" r="2.5" fill="#e53935"/>'},
-  {id:"teddy", name:"Nalle", slot:"hand", cost:700, currency:"coins", view:"8 74 28 38", svg:'<circle cx="17" cy="87" r="3.5" fill="#a1887f"/><circle cx="27" cy="87" r="3.5" fill="#a1887f"/><circle cx="22" cy="92" r="7" fill="#a1887f"/><ellipse cx="22" cy="103" rx="7" ry="8" fill="#a1887f"/><circle cx="15" cy="101" r="3" fill="#8d6e63"/><circle cx="29" cy="101" r="3" fill="#8d6e63"/><circle cx="17" cy="109" r="3.5" fill="#8d6e63"/><circle cx="27" cy="109" r="3.5" fill="#8d6e63"/><ellipse cx="22" cy="95" rx="3.5" ry="2.8" fill="#d7ccc8"/><circle cx="19.5" cy="90" r="1" fill="#111"/><circle cx="24.5" cy="90" r="1" fill="#111"/><circle cx="22" cy="94" r="1.2" fill="#111"/>'},
+  {id:"teddy", name:"Nalle", slot:"hand", cost:700, currency:"coins", view:"8 81 28 38", left:true, svg:'<g transform="translate(0 7)"><circle cx="17" cy="87" r="3.5" fill="#a1887f"/><circle cx="27" cy="87" r="3.5" fill="#a1887f"/><circle cx="22" cy="92" r="7" fill="#a1887f"/><ellipse cx="22" cy="103" rx="7" ry="8" fill="#a1887f"/><circle cx="15" cy="101" r="3" fill="#8d6e63"/><circle cx="29" cy="101" r="3" fill="#8d6e63"/><circle cx="17" cy="109" r="3.5" fill="#8d6e63"/><circle cx="27" cy="109" r="3.5" fill="#8d6e63"/><ellipse cx="22" cy="95" rx="3.5" ry="2.8" fill="#d7ccc8"/><circle cx="19.5" cy="90" r="1" fill="#111"/><circle cx="24.5" cy="90" r="1" fill="#111"/><circle cx="22" cy="94" r="1.2" fill="#111"/></g>'},
   {id:"net", name:"Håv", slot:"hand", cost:2000, currency:"sand", view:"64 36 36 80", svg:'<path d="M76,112L86,66" stroke="#8d6e63" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M76,54Q78,80 92,76Q98,66 96,54Z" fill="rgba(255,255,255,.6)"/><path d="M80,56L86,75M86,55L91,75M92,55L94,68M78,63H95M80,70H93" stroke="#90a4ae" stroke-width="0.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="86" cy="54" rx="11" ry="4" fill="none" stroke="#0277bd" stroke-width="2.5"/>'},
 
   {id:"cape", name:"Superhjältemantel", slot:"back", cost:2000, currency:"coins", view:"14 52 72 82", svg:'<path d="M36,58H64L82,126Q66,118 50,128Q34,118 18,126Z" fill="#d32f2f"/><path d="M38,62L28,116M62,62L72,116" stroke="#b71c1c" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'},
@@ -109,10 +109,47 @@ const HAIR_STYLES = [
 const avatar = {skin: "#ffd9b3", hair: HAIRS[0], eyes: EYES[0], style: "short", owned: [], wearing: {}, place: "farm"};
 
 const isColor = c => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c);
-// Hud och hår kan också vara "rainbow": då blinkar de i regnbågens färger (se style.css).
-// paint ger det som en form ska målas med, antingen en vanlig färg eller en blinkande klass.
-const paint = (color, attr = "fill") => color === "rainbow" ? `class="rainbow-${attr}"` : `${attr}="${color}"`;
-const paintHair = color => color === "rainbow" ? `class="rainbow-fill rainbow-hair"` : `fill="${color}" color="${color}"`;
+// Hud och hår kan också vara "rainbow": då rullar regnbågens färger sakta över figuren i vågor.
+const WAVE_COLORS = ["#e53935", "#fb8c00", "#fdd835", "#43a047", "#1e88e5", "#8e24aa", "#e53935"];
+let waveCount = 0;
+
+// Ger det en form ska målas med: antingen en vanlig färg eller en våg. defs ska
+// ligga i samma <svg>. Varje våg får ett eget id, för figuren ritas på flera ställen.
+// begin förskjuter vågen i sekunder.
+function paint(color, begin = 0) {
+  if (color !== "rainbow") return {value: color, defs: ""};
+  const id = "wave" + ++waveCount;
+  const stops = WAVE_COLORS.map((c, i) => `<stop offset="${i / (WAVE_COLORS.length - 1)}" stop-color="${c}"/>`).join("");
+  // Färgerna upprepas, så att flytta ett helt varv (30, 90) ser ut att aldrig ta slut.
+  return {value: `url(#${id})`, defs: `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="30" y2="90" spreadMethod="repeat">${stops}
+    <animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="30 90" dur="8s" begin="${begin}s" repeatCount="indefinite"/></linearGradient>`};
+}
+
+// Ger kläderna djup: ljuset kommer uppifrån vänster, nederkanterna blir mörkare
+// och varje sak kastar en liten skugga på det som ligger under. Precis som med
+// vågorna får varje <svg> ett eget id.
+function shading() {
+  const id = "shade" + ++waveCount;
+  const defs = `<filter id="${id}" filterUnits="userSpaceOnUse" x="-20" y="-30" width="140" height="200" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="soft"/>
+    <feOffset in="soft" dx="-1.8" dy="-2.2" result="up"/>
+    <feComposite in="SourceAlpha" in2="up" operator="out" result="edge"/>
+    <feColorMatrix in="edge" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .45 0" result="dark"/>
+    <feSpecularLighting in="soft" surfaceScale="3" specularConstant=".2" specularExponent="12" lighting-color="#fff" result="shine">
+      <feDistantLight azimuth="235" elevation="45"/>
+    </feSpecularLighting>
+    <feComposite in="shine" in2="SourceAlpha" operator="in" result="light"/>
+    <feOffset in="soft" dx=".8" dy="1.6" result="down"/>
+    <feColorMatrix in="down" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .3 0" result="shadow"/>
+    <feMerge result="cloth"><feMergeNode in="SourceGraphic"/><feMergeNode in="dark"/></feMerge>
+    <feComposite in="light" in2="cloth" operator="arithmetic" k2="1" k3="1" result="lit"/>
+    <feMerge><feMergeNode in="shadow"/><feMergeNode in="lit"/></feMerge>
+  </filter>`;
+  return {defs, wrap: svg => svg ? `<g filter="url(#${id})">${svg}</g>` : ""};
+}
+
+// Håret har ibland streck med färgen currentColor (dreads), de ska få samma färg.
+const hairShape = (shape, color) => shape.replaceAll("currentColor", color);
 
 // Läser in en sparad figur. Okända saker och konstiga värden hoppas över.
 function restoreAvatar(saved) {
@@ -138,24 +175,34 @@ function avatarSvg() {
   const hat = WEAR.find(w => w.id === avatar.wearing.hat);
   const front = style.tall && hat && !hat.open ? SHORT_HAIR : style.front;
   const back = WEAR.find(w => w.id === avatar.wearing.back)?.svg || "";
+  // Håret ligger en halv våg före, så att det syns även när huden också är en regnbåge.
+  const sk = paint(skin), hr = paint(hair, -4);
   const eye = x => `<circle cx="${x}" cy="34" r="3.5" fill="${eyes}"/><circle cx="${x}" cy="34" r="1.5" fill="#111"/><circle cx="${x + 1}" cy="33" r=".9" fill="#fff"/>`;
+  const sh = shading();
   const worn = WEAR_SLOTS.map(slot => {
     const item = WEAR.find(w => w.id === avatar.wearing[slot]);
-    return item ? item.svg : "";
+    return item ? sh.wrap(item.svg) : "";
   }).join("");
+  // Håller man i något läggs handen ovanpå, så att det ser ut som ett riktigt grepp.
+  const held = WEAR.find(w => w.id === avatar.wearing.hand);
+  const x = held?.left ? 22 : 78;
+  const fist = held ? `<circle cx="${x}" cy="91" r="4.6" fill="${sk.value}"/>
+    <path d="M${x - 3},89.5H${x + 2}M${x - 3},92H${x + 2}" stroke="rgba(0,0,0,.25)" stroke-width=".8" stroke-linecap="round"/>` : "";
   return `<svg viewBox="0 0 100 150" role="img" aria-label="Min figur">
+    <defs>${sk.defs}${hr.defs}${sh.defs}</defs>
     <ellipse cx="50" cy="143" rx="28" ry="5" fill="rgba(0,0,0,.15)"/>
-    ${back}
-    <g ${paintHair(hair)}>${style.back}</g>
-    <path d="M42,96V138M58,96V138" ${paint(skin, "stroke")} stroke-width="10" stroke-linecap="round"/>
-    <path d="M36,64L22,91M64,64L78,91" ${paint(skin, "stroke")} stroke-width="8" stroke-linecap="round"/>
+    ${sh.wrap(back)}
+    <g fill="${hr.value}">${hairShape(style.back, hr.value)}</g>
+    <path d="M42,96V138M58,96V138" stroke="${sk.value}" stroke-width="10" stroke-linecap="round"/>
+    <path d="M36,64L22,91M64,64L78,91" stroke="${sk.value}" stroke-width="8" stroke-linecap="round"/>
     <rect x="34" y="56" width="32" height="40" rx="6" fill="#fafafa" stroke="#cfd8dc"/>
     <path d="M34,90H66L64,108H52L50,100L48,108H36Z" fill="#90a4ae"/>
-    <circle cx="50" cy="34" r="20" ${paint(skin)}/>
-    <g ${paintHair(hair)}>${front}</g>
+    <circle cx="50" cy="34" r="20" fill="${sk.value}"/>
+    <g fill="${hr.value}">${hairShape(front, hr.value)}</g>
     ${eye(42)}${eye(58)}
     <path d="M43,43Q50,49 57,43" stroke="#8d3b2f" stroke-width="2" fill="none" stroke-linecap="round"/>
     ${worn}
+    ${fist}
   </svg>`;
 }
 
@@ -277,8 +324,9 @@ function drawStyleButtons() {
   for (const {b, key, value} of choiceButtons) {
     if (key !== "style") continue;
     const style = HAIR_STYLES.find(s => s.id === value);
-    b.innerHTML = `<svg viewBox="14 -4 72 72"><g ${paintHair(hair)}>${style.back}</g>
-      <circle cx="50" cy="34" r="20" ${paint(skin)}/><g ${paintHair(hair)}>${style.front}</g>
+    const sk = paint(skin), hr = paint(hair, -4);
+    b.innerHTML = `<svg viewBox="14 -4 72 72"><defs>${sk.defs}${hr.defs}</defs><g fill="${hr.value}">${hairShape(style.back, hr.value)}</g>
+      <circle cx="50" cy="34" r="20" fill="${sk.value}"/><g fill="${hr.value}">${hairShape(style.front, hr.value)}</g>
       <circle cx="42" cy="34" r="2.5" fill="#111"/><circle cx="58" cy="34" r="2.5" fill="#111"/>
       <path d="M43,43Q50,49 57,43" stroke="#8d3b2f" stroke-width="2" fill="none"/></svg>`;
   }
@@ -332,7 +380,7 @@ function openPicker(key) {
   document.getElementById("color-picker").style.display = picker.key ? "flex" : "none";
   for (const id of ["avatar-choices", "avatar-shop"]) document.getElementById(id).style.display = picker.key ? "none" : "";
   if (!picker.key) return;
-  // Blinkar det just nu börjar hjulet på rött.
+  // Är det en regnbåge just nu börjar hjulet på rött.
   const color = isColor(avatar[picker.key]) ? avatar[picker.key] : "#ff0000";
   Object.assign(picker, hexToHsv(color), {first: true});
   document.getElementById("picker-title").textContent = picker.key === "skin" ? "Hudfärg" : "Hårfärg";
@@ -377,7 +425,7 @@ function buildAvatar() {
     wheel.onclick = () => openPicker(key);
     document.getElementById(boxId).appendChild(wheel);
     wheelButtons.push({b: wheel, key, colors});
-    addChoice(boxId, key, "rainbow", `${label}: blinkande regnbåge`).className = "color-dot blinking";
+    addChoice(boxId, key, "rainbow", `${label}: regnbågsvågor`).className = "color-dot waves";
   }
   buildPicker();
   for (const style of HAIR_STYLES) {
@@ -390,7 +438,8 @@ function buildAvatar() {
   for (const item of WEAR) {
     const card = document.createElement("div");
     card.className = "card";
-    card.innerHTML = `<div class="art"><svg viewBox="${item.view}">${item.svg}</svg></div><strong>${item.name}</strong><br><br><button class="btn"></button>`;
+    const sh = shading();
+    card.innerHTML = `<div class="art"><svg viewBox="${item.view}"><defs>${sh.defs}</defs>${sh.wrap(item.svg)}</svg></div><strong>${item.name}</strong><br><br><button class="btn"></button>`;
     const btn = card.querySelector("button");
     btn.onclick = () => useWear(item);
     shop.appendChild(card);
