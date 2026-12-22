@@ -228,6 +228,8 @@ function buildSaveData() {
   data.decor = placed;
   data.supplies = supplies;
   data.avatar = avatar;
+  data.chessLevel = chessSave.level;
+  data.chessThemes = chessThemes;
   data.needs = entities.filter(e => e.need).map(e => ({habitat:e.habitat.id, id:e.id, tier:e.tier, need:e.need}));
   return data;
 }
@@ -289,6 +291,8 @@ function loadGame() {
       }
     }
     restoreAvatar(data.avatar);
+    restoreChessThemes(data.chessThemes);
+    if (Number.isInteger(data.chessLevel) && data.chessLevel >= 1) chessSave.level = data.chessLevel;
     for (const h of Object.keys(supplies)) {
       for (const k of Object.keys(supplies[h])) {
         const n = data.supplies?.[h]?.[k];
@@ -974,6 +978,7 @@ function updateUI() {
   updateDecorShop();
   updateSupplyShop();
   updateAvatarShop();
+  updateChessShop();
   const needy = entities.filter(e => e.need).length;
   setText(document.getElementById("needy-count"), needy);
   document.getElementById("needy").style.display = needy ? "inline" : "none";
@@ -1153,6 +1158,7 @@ for (const h of Object.values(HABITATS)) setupPlacing(h);
 for (const h of Object.values(HABITATS)) buildSupplyShop(h);
 buildJobs();
 buildAvatar();
+buildChessShop();
 loadGame();
 setInterval(()=>{ rollNeeds(); spreadSickness(); for (const h of Object.values(HABITATS)) wallet[h.currency] += habitatIncome(h); saveGame(); updateUI(); }, 1000);
 updateUI();

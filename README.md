@@ -11,6 +11,7 @@ Ett spel av Abbe. Spela här: https://moonso.github.io/djurspelet/
 | `game.js` | **Hjärnan.** Allt som händer: köpa djur, tjäna mynt, minispel, spara. |
 | `topplista.js` | **Topplistan** på nätet. Avstängd tills man följt `TOPPLISTA.md`. |
 | `avatar.js` | **Min figur** (menyn bakom knappen 🧍). Figuren går runt i hagarna och går dit man trycker på marken. och kläderna man kan köpa (listan `WEAR`). |
+| `schack.js` | **Schacket.** Reglerna, roboten (`BOT_LEVELS`) vinsten (`chessReward`) och köpbara teman (`CHESS_THEMES`). |
 | `manifest.webmanifest` | **Appens namn och ikon** när den ligger på hemskärmen. |
 | `sw.js` | **Offline-hjälparen.** Sparar spelet i telefonen så att det startar utan internet. |
 | `icons/` | Appikonen. `icon.svg` är ritningen, PNG-filerna är gjorda av den. |

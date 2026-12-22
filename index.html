@@ -57,6 +57,22 @@
     <div id="avatar-shop" class="shop-grid"></div>
   </div>
 </div>
+<div id="chess-dialog" role="dialog" aria-modal="true" aria-label="Schack">
+  <div class="chess-box">
+    <h3 style="margin:0">♟️ Schack mot roboten</h3>
+    <div id="chess-play">
+      <div id="chess-info"></div>
+      <div id="chess-board"></div>
+      <div id="chess-msg"></div>
+    </div>
+    <div id="chess-shop">
+      <div id="chess-wallet"></div>
+    </div>
+    <button id="chess-shop-btn" class="btn" style="background:#8e24aa" onclick="toggleChessShop()">🎨 Teman</button>
+    <button class="btn" onclick="newChessGame()">Nytt parti</button>
+    <button class="btn" style="background:#78909c" onclick="closeChess()">✖ Stäng</button>
+  </div>
+</div>
 <div id="care-dialog" role="dialog" aria-modal="true">
   <div class="dialog-box">
     <h3 id="care-title" style="margin:0 0 8px 0"></h3>
@@ -118,6 +134,7 @@
 <div id="work-area">
   <h3 style="margin-top:0">🔨 Jobba</h3>
   <div id="job-buttons"></div>
+  <button class="btn" style="background:#5d4037" onclick="openChess()">♟️ Spela schack mot roboten</button>
   <div id="game-wood" class="panel"><p><b id="wood-title"></b></p><div id="track"><div id="target-zone"></div><div id="marker"></div></div><button id="wood-btn" class="btn" style="background:#ff9800" onclick="stopWood()"></button></div>
   <div id="game-weed" class="panel"><p><b><span id="weed-title"></span> (<span id="weed-score">0</span>/6) på <span id="weed-time">6.0</span>s!</b></p><div id="weed-grid"></div></div>
   <div id="game-water" class="panel"><p><b><span id="water-title"></span> på <span id="water-time">5.0</span>s!</b></p><div id="pump-bg"><div id="pump-fill"></div></div><button id="pump-btn" class="btn" style="background:#0288d1" onclick="pump()"></button></div>
@@ -148,6 +165,7 @@
 <button id="update-btn" class="btn" onclick="applyUpdate()">🔄 Ny version finns – tryck här</button>
 
 <script src="avatar.js"></script>
+<script src="schack.js"></script>
 <script src="game.js"></script>
 <script src="topplista.js"></script>
 </body>
