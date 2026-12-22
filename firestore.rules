@@ -1,0 +1,23 @@
+// Regler för topplistan. Klistras in i Firebase (se TOPPLISTA.md).
+// Alla får läsa listan. Man får bara skriva och ta bort sin egen rad, och
+// raden måste se ut precis som spelet skickar den.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /topplista/{uid} {
+      allow read: if true;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['namn', 'mynt', 'guld'])
+        && request.resource.data.keys().hasAll(['namn', 'mynt', 'guld'])
+        // Samma ord som NAME_FIRST och NAME_SECOND i topplista.js
+        && request.resource.data.namn.matches('^(Snabba|Glada|Modiga|Kloka|Busiga|Pigga|Magiska|Hemliga) (Hönan|Kaninen|Grisen|Enhörningen|Alienen|Krabban|Sjöhästen|Blåvalen) [0-9]{2}$')
+        && request.resource.data.mynt is int
+        && request.resource.data.mynt >= 0
+        && request.resource.data.mynt <= 1000000000000
+        && request.resource.data.guld is int
+        && request.resource.data.guld >= 0
+        && request.resource.data.guld <= 100000;
+    }
+  }
+}

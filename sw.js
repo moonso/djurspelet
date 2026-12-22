@@ -10,6 +10,7 @@ const FILES = [
   "index.html",
   "style.css",
   "game.js",
+  "topplista.js",
   "manifest.webmanifest",
   "icons/icon-192.png",
   "icons/icon-512.png",
