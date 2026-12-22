@@ -78,13 +78,25 @@ h1{margin:5px 0}
 #avatar-shop{flex:1;min-height:0;overflow-y:auto;margin:10px 0 0 0;width:100%;align-content:flex-start}
 #avatar-shop .card{width:130px}
 #avatar-view svg{width:110px;height:165px;overflow:visible}
-.color-dot{width:28px;height:28px;border-radius:50%;border:2px solid #90a4ae;margin:3px 2px;cursor:pointer;vertical-align:middle}
+.color-dot{width:26px;height:26px;border-radius:50%;border:2px solid #90a4ae;margin:3px 1px;cursor:pointer;vertical-align:middle}
 /* Frisyrerna ligger på en rad som man drar i sidled. */
 #avatar-styles{display:flex;gap:8px;overflow-x:auto;width:100%;padding:5px}
 .style-btn{flex:none;width:52px;height:52px;padding:0;border:2px solid #90a4ae;background:#fff;border-radius:12px;cursor:pointer}
 .style-btn svg{display:block;width:100%;height:100%}
 .color-dot[aria-pressed="true"],.style-btn[aria-pressed="true"]{border-color:#2e7d32;box-shadow:0 0 0 3px #2e7d32}
 .color-dot.rainbow{background:conic-gradient(red,#ff0,#0f0,#0ff,#00f,#f0f,red)}
+/* Blinkande regnbåge. Varje färg visas en halv sekund. Snabbare än så ska det inte
+   blinka, för snabba blinkningar kan ge epileptiska anfall. */
+.rainbow-fill{animation:rainbow-fill 3s step-end infinite}
+/* Håret ligger tre färger före, så att det syns även när huden också blinkar. */
+.rainbow-fill.rainbow-hair{animation-delay:-1.5s}
+.rainbow-stroke{animation:rainbow-stroke 3s step-end infinite}
+.color-dot.blinking{animation:rainbow-button 3s step-end infinite}
+.color-dot.blinking::after{content:"✨"}
+.color-dot.blinking{padding:0;font-size:14px}
+@keyframes rainbow-fill{0%{fill:#e53935;color:#e53935}16.6%{fill:#fb8c00;color:#fb8c00}33.3%{fill:#fdd835;color:#fdd835}50%{fill:#43a047;color:#43a047}66.6%{fill:#1e88e5;color:#1e88e5}83.3%{fill:#8e24aa;color:#8e24aa}}
+@keyframes rainbow-stroke{0%{stroke:#e53935}16.6%{stroke:#fb8c00}33.3%{stroke:#fdd835}50%{stroke:#43a047}66.6%{stroke:#1e88e5}83.3%{stroke:#8e24aa}}
+@keyframes rainbow-button{0%{background:#e53935}16.6%{background:#fb8c00}33.3%{background:#fdd835}50%{background:#43a047}66.6%{background:#1e88e5}83.3%{background:#8e24aa}}
 #color-picker{display:none;flex-direction:column;align-items:center;gap:10px;margin-top:10px;min-height:0;overflow-y:auto}
 /* touch-action:none så att sidan inte rullar när man drar i hjulet. */
 #color-wheel{position:relative;flex:none;width:180px;height:180px;margin:8px;border-radius:50%;cursor:crosshair;touch-action:none;
