@@ -227,6 +227,7 @@ function buildSaveData() {
   for (const h of Object.values(HABITATS)) data[h.id] = h.list.map(pick);
   data.decor = placed;
   data.supplies = supplies;
+  data.avatar = avatar;
   data.needs = entities.filter(e => e.need).map(e => ({habitat:e.habitat.id, id:e.id, tier:e.tier, need:e.need}));
   return data;
 }
@@ -287,6 +288,7 @@ function loadGame() {
         showDecor(h, placed[h.id].at(-1));
       }
     }
+    restoreAvatar(data.avatar);
     for (const h of Object.keys(supplies)) {
       for (const k of Object.keys(supplies[h])) {
         const n = data.supplies?.[h]?.[k];
@@ -971,6 +973,7 @@ function updateUI() {
   });
   updateDecorShop();
   updateSupplyShop();
+  updateAvatarShop();
   const needy = entities.filter(e => e.need).length;
   setText(document.getElementById("needy-count"), needy);
   document.getElementById("needy").style.display = needy ? "inline" : "none";
@@ -1092,10 +1095,10 @@ function setupPlacing(habitat) {
   const pasture = document.getElementById(habitat.pastureId);
   pasture.addEventListener("click", e => {
     if (placing && placing.habitat === habitat) {
-      e.stopPropagation();
+      e.stopImmediatePropagation();    // så att figuren inte också går dit
       placeAt(e.clientX, e.clientY);
     } else if (movingIn === habitat) {
-      e.stopPropagation();
+      e.stopImmediatePropagation();
       const el = e.target.closest(".decoration");
       if (el) startPlacing(habitat, DECORATIONS[habitat.id].find(d => d.id === el.placedAs.id), el);
     }
@@ -1149,10 +1152,12 @@ for (const h of Object.values(HABITATS)) buildDecorShop(h);
 for (const h of Object.values(HABITATS)) setupPlacing(h);
 for (const h of Object.values(HABITATS)) buildSupplyShop(h);
 buildJobs();
+buildAvatar();
 loadGame();
 setInterval(()=>{ rollNeeds(); spreadSickness(); for (const h of Object.values(HABITATS)) wallet[h.currency] += habitatIncome(h); saveGame(); updateUI(); }, 1000);
 updateUI();
 loopEntities();
+startWalker();
 
 // ---- Uppdateringsknapp ----
 // Appen sparar en egen kopia av spelet (se sw.js). När servern har en nyare

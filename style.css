@@ -31,6 +31,8 @@ h1{margin:5px 0}
 #farm-empty{color:#1b5e20;background:rgba(255,255,255,.85)}
 #space-empty{color:#ede7f6;background:rgba(49,27,146,.85)}
 .decor{position:absolute;pointer-events:none}
+.my-avatar{position:absolute;width:48px;height:72px;pointer-events:none}
+.my-avatar svg{width:100%;height:100%;overflow:visible}
 .decoration{position:absolute;pointer-events:none}
 .placing{cursor:crosshair;outline:4px dashed #ffb300;outline-offset:2px}
 .moving-decor{outline:4px dashed #ffb300;outline-offset:2px}
@@ -69,6 +71,14 @@ h1{margin:5px 0}
 .banner-robot{background:linear-gradient(135deg,#00e5ff,#2979ff,#d500f9);color:#fff;border:2px solid #fff;box-shadow:0 6px 28px rgba(0,229,255,.85)}
 @keyframes popBanner{0%{transform:translate(-50%,-20px) scale(.8);opacity:0}100%{transform:translate(-50%,0) scale(1);opacity:1}}
 #space-unlock-box{background:linear-gradient(135deg,#311b92,#1a237e);color:#fff;max-width:860px;margin:0 auto 20px auto;padding:22px;border-radius:16px;box-shadow:0 5px 14px rgba(0,0,0,.2)}
+#avatar-dialog{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1500;display:none;align-items:center;justify-content:center}
+#avatar-area{background:#e8f5e9;width:min(600px,94vw);max-height:90vh;display:flex;flex-direction:column;padding:14px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.avatar-top{display:flex;justify-content:space-between;align-items:center}
+/* Figuren ligger still överst och bara kläderna rullar. */
+#avatar-shop{flex:1;min-height:0;overflow-y:auto;margin:10px 0 0 0;width:100%;align-content:flex-start}
+#avatar-shop .card{width:130px}
+#avatar-view svg{width:110px;height:165px;overflow:visible}
+.color-dot{width:30px;height:30px;border-radius:50%;border:2px solid #90a4ae;margin:3px;cursor:pointer;vertical-align:middle}
 #work-area{background:#fff;max-width:680px;margin:0 auto 20px auto;padding:18px;border-radius:12px;box-shadow:0 4px 10px rgba(0,0,0,.1)}
 .job-group{margin-bottom:12px}
 .job-group h4{margin:6px 0}
