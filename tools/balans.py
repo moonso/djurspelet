@@ -11,7 +11,8 @@ import re
 from pathlib import Path
 
 GAME = Path(__file__).resolve().parent.parent / "game.js"
-UPPLASNING = {"space": 1000, "aquarium": 15000}   # samma som unlockCost i game.js
+# (pris, vilken hages valuta): samma som unlockCost och unlockCurrency i game.js
+UPPLASNING = {"space": (1000, "farm"), "aquarium": (15000, "space")}
 PRISOKNING = 1.25                                  # priset x1,25 för varje köp
 
 def las_lista(src, namn):
@@ -26,7 +27,8 @@ def las_djur():
 
 def simulera(djur, timmar=40):
     """Tre var sin plånbok: mynt (gården), stjärntoken (rymden) och sand dollars
-    (akvariet). Hagarna låses upp med mynt och ger då en startsumma i sin egen valuta."""
+    (akvariet). Rymden låses upp med mynt och akvariet med
+    stjärntoken. Då får man en startsumma i sin egen valuta."""
     uppl = {"farm": True, "space": False, "aquarium": False}
     plan = {h: 0.0 for h in djur}                    # pengar i hagens egen valuta
     inkomst = {h: 0.0 for h in djur}
@@ -36,18 +38,19 @@ def simulera(djur, timmar=40):
     def notera(namn):
         delmal.setdefault(namn, t)
     while t < timmar * 3600:
-        for h, pris in UPPLASNING.items():
-            if not uppl[h] and plan["farm"] >= pris:
-                plan["farm"] -= pris; uppl[h] = True
+        for h, (pris, valuta) in UPPLASNING.items():
+            if not uppl[h] and uppl[valuta] and plan[valuta] >= pris:
+                plan[valuta] -= pris; uppl[h] = True
                 plan[h] += items[h][0]["cost"]       # startsumman
                 notera("låser upp " + h)
         for h in djur:
             if not uppl[h]:
                 continue
             bast = min(items[h], key=lambda x: x["cost"] / x["inc"])
-            vantar_upplasning = h == "farm" and any(
-                not uppl[k] and inkomst["farm"] > 0 and (p - plan["farm"]) / inkomst["farm"] < (bast["cost"] - plan["farm"]) / inkomst["farm"]
-                for k, p in UPPLASNING.items())
+            # Spara hellre ihop till en upplåsning om den hinner före nästa djur.
+            vantar_upplasning = any(
+                not uppl[k] and valuta == h and inkomst[h] > 0 and p < bast["cost"]
+                for k, (p, valuta) in UPPLASNING.items())
             if plan[h] >= bast["cost"] and not vantar_upplasning:
                 plan[h] -= bast["cost"]; inkomst[h] += bast["inc"]
                 bast["cost"] = round(bast["cost"] * PRISOKNING)

@@ -27,7 +27,7 @@ Spelet har tre hagar: **bondgården**, **rymdhagen** och **akvariet**. Alla finn
 
 ### Valutor
 
-Varje hage har sin egen valuta (`CURRENCIES` i `game.js`): 💰 mynt på gården, ⭐ stjärntoken i rymden och 🐚 sand dollars i akvariet. Djuren i en hage kostar hagens valuta och ger den. Att låsa upp en hage kostar alltid mynt, och då får man en startsumma i hagens valuta (priset på det billigaste djuret) så att man kan köpa sitt första.
+Varje hage har sin egen valuta (`CURRENCIES` i `game.js`): 💰 mynt på gården, ⭐ stjärntoken i rymden och 🐚 sand dollars i akvariet. Djuren i en hage kostar hagens valuta och ger den. Rymdhagen låses upp med mynt och akvariet med stjärntoken (`unlockCurrency`). Då får man en startsumma i hagens valuta (priset på det billigaste djuret) så att man kan köpa sitt första.
 
 Jobben ligger i listan `JOBS`. Varje hage har fyra egna jobb, med egna bilder och texter, och de ger hagens valuta. Vill du ha ett nytt jobb lägger du till en rad där.
 

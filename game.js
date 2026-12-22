@@ -23,7 +23,7 @@ const svgs = {
 };
 
 // Varje hage har sin egen valuta: djuren i hagen kostar den och ger den.
-// Mynt behövs bara på gården och för att låsa upp de andra hagarna.
+// Rymdhagen låses upp med mynt och akvariet med stjärntoken (unlockCurrency).
 const CURRENCIES = {
   coins: {icon:"💰", name:"mynt"},
   stars: {icon:"⭐", name:"stjärntoken"},
@@ -85,7 +85,7 @@ const HABITATS = {
   space: {
     id: "space", name: "Rymdhagen", currency: "stars", jobsLabel: "🚀 Rymden", jobClass: "job-btn space-job", list: spaceAliens,
     pastureId: "space-pasture", emptyId: "space-empty", shopId: "space-shop",
-    unlocked: false, unlockCost: 1000,   // pris för att låsa upp hagen
+    unlocked: false, unlockCost: 1000, unlockCurrency: "coins",   // pris för att låsa upp hagen
     unlockBoxId: "space-unlock-box", sectionId: "space-section", shopWrapId: "space-shop-wrap", unlockBtnId: "unlock-space-btn",
     clickValue: 5,
     moveClass: "floating",
@@ -95,7 +95,7 @@ const HABITATS = {
   aquarium: {
     id: "aquarium", name: "Akvariet", currency: "sand", jobsLabel: "🌊 Akvariet", jobClass: "job-btn aqua-job", list: aquaticAnimals,
     pastureId: "aquarium-pasture", emptyId: "aquarium-empty", shopId: "aquarium-shop",
-    unlocked: false, unlockCost: 15000,
+    unlocked: false, unlockCost: 15000, unlockCurrency: "stars",
     unlockBoxId: "aquarium-unlock-box", sectionId: "aquarium-section", shopWrapId: "aquarium-shop-wrap", unlockBtnId: "unlock-aquarium-btn",
     clickValue: 20,
     moveClass: "swimming",
@@ -522,12 +522,12 @@ function showHabitat(h) {
   document.getElementById("wallet-" + h.currency).style.display = "inline";
 }
 
-// Att låsa upp en hage kostar alltid mynt. Sedan får man en startsumma i
+// Att låsa upp en hage kostar valutan i unlockCurrency. Sedan får man en startsumma i
 // hagens egen valuta så att man kan köpa sitt första djur.
 function unlockHabitat(id) {
   const h = HABITATS[id];
-  if (h.unlocked || wallet.coins < h.unlockCost) return;
-  wallet.coins -= h.unlockCost;
+  if (h.unlocked || wallet[h.unlockCurrency] < h.unlockCost) return;
+  wallet[h.unlockCurrency] -= h.unlockCost;
   h.unlocked = true;
   const gift = h.list[0].cost;
   wallet[h.currency] += gift;
@@ -946,7 +946,7 @@ function updateUI() {
   for (const h of Object.values(HABITATS)) {
     setText(document.getElementById("cur-" + h.currency), fmt(wallet[h.currency]));
     setText(document.getElementById("inc-" + h.currency), fmt(habitatIncome(h)));
-    if (h.unlockCost && !h.unlocked) document.getElementById(h.unlockBtnId).disabled = wallet.coins < h.unlockCost;
+    if (h.unlockCost && !h.unlocked) document.getElementById(h.unlockBtnId).disabled = wallet[h.unlockCurrency] < h.unlockCost;
   }
 
   const renderBadges = (a) => {
