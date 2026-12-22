@@ -26,10 +26,18 @@ h1{margin:5px 0}
 #aquarium-empty{color:#e1f5fe;background:rgba(1,87,155,.85)}
 #aquarium-unlock-box{background:linear-gradient(135deg,#01579b,#0277bd);color:#fff;max-width:860px;margin:0 auto 20px auto;padding:22px;border-radius:16px;box-shadow:0 5px 14px rgba(0,0,0,.2)}
 #space-pasture{background:radial-gradient(circle at 20% 25%,#311b92 0%,#1a237e 45%,#0d0d2b 100%);border:6px solid #4527a0}
-.empty-msg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-weight:bold;padding:10px 18px;border-radius:20px;pointer-events:none;z-index:5}
+.empty-msg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-weight:bold;padding:10px 18px;border-radius:20px;pointer-events:none;z-index:500}
 #farm-empty{color:#1b5e20;background:rgba(255,255,255,.85)}
 #space-empty{color:#ede7f6;background:rgba(49,27,146,.85)}
 .decor{position:absolute;pointer-events:none}
+.decoration{position:absolute;pointer-events:none}
+.placing{cursor:crosshair;outline:4px dashed #ffb300;outline-offset:2px}
+.moving-decor{outline:4px dashed #ffb300;outline-offset:2px}
+.moving-decor .decoration{pointer-events:auto;cursor:grab}
+.moving-decor .entity,.placing .entity{opacity:.35}
+.decoration.picked{filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 4px #ffb300)}
+#place-bar{display:none;position:fixed;bottom:72px;left:50%;transform:translateX(-50%);z-index:2400;align-items:center;gap:8px;background:#fff;color:#2e7d32;font-weight:bold;padding:8px 14px;border-radius:30px;box-shadow:0 6px 18px rgba(0,0,0,.3);width:max-content;max-width:92%}
+.decoration svg{width:100%;height:100%;overflow:visible}
 .entity{position:absolute;user-select:none;cursor:pointer;transform-origin:center bottom}
 .entity svg{width:100%;height:100%;overflow:visible}
 .body-wrap{width:100%;height:100%;transform-origin:center bottom}

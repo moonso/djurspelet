@@ -128,6 +128,36 @@ const JOBS = [
   {id:"fishcount", habitat:"aquarium", kind:"market", icon:"🐟", name:"Räkna fiskar", hint:"Huvudräkning", title:"🐟 Räkna fiskarna", item:"fiskar", ok:"✅ Rätt räknat!"}
 ];
 
+// Dekorationer: växter och inredning till hagarna. De är bara till för att det
+// ska bli fint och ger ingen inkomst. De kostar hagens egen valuta och blir
+// 25 % dyrare för varje likadan man köper.
+// w = bredden i hagen (höjden räknas ut från bilden).
+const DECORATIONS = {
+  farm: [
+    {id:"flowers", name:"Blommor", cost:50, w:46, svg:`<svg viewBox="0 0 60 50"><path d="M15,48V26M30,48V16M45,48V28" stroke="#2e7d32" stroke-width="3"/><circle cx="15" cy="23" r="8" fill="#f06292"/><circle cx="30" cy="13" r="9" fill="#fff"/><circle cx="45" cy="25" r="8" fill="#ffee58"/><circle cx="15" cy="23" r="3" fill="#ffee58"/><circle cx="30" cy="13" r="3.5" fill="#ffb300"/><circle cx="45" cy="25" r="3" fill="#ef6c00"/></svg>`},
+    {id:"bush", name:"Buske", cost:150, w:62, svg:`<svg viewBox="0 0 70 50"><circle cx="20" cy="34" r="16" fill="#2e7d32"/><circle cx="48" cy="34" r="17" fill="#33691e"/><circle cx="34" cy="22" r="18" fill="#388e3c"/><circle cx="28" cy="20" r="3" fill="#d32f2f"/><circle cx="46" cy="30" r="3" fill="#d32f2f"/><circle cx="18" cy="36" r="3" fill="#d32f2f"/></svg>`},
+    {id:"haybale", name:"Höbal", cost:300, w:58, svg:`<svg viewBox="0 0 70 50"><rect x="6" y="14" width="58" height="34" rx="9" fill="#fbc02d" stroke="#c49000" stroke-width="3"/><path d="M24,14V48M46,14V48" stroke="#8d6e63" stroke-width="3"/></svg>`},
+    {id:"tree", name:"Träd", cost:600, w:86, svg:`<svg viewBox="0 0 80 100"><rect x="34" y="55" width="12" height="42" fill="#6d4c41"/><circle cx="24" cy="46" r="20" fill="#2e7d32"/><circle cx="56" cy="46" r="20" fill="#2e7d32"/><circle cx="40" cy="28" r="26" fill="#43a047"/></svg>`},
+    {id:"barn", name:"Lada", cost:3000, w:120, svg:`<svg viewBox="0 0 100 85"><rect x="12" y="34" width="76" height="48" fill="#c62828"/><polygon points="6,36 50,6 94,36" fill="#5d4037"/><rect x="36" y="52" width="28" height="30" fill="#8d1c1c" stroke="#fff" stroke-width="3"/><path d="M36,52L64,82M64,52L36,82" stroke="#fff" stroke-width="3"/></svg>`}
+  ],
+  space: [
+    {id:"crystal", name:"Kristall", cost:500, w:52, svg:`<svg viewBox="0 0 60 60"><polygon points="18,58 8,30 18,16 28,34" fill="#4dd0e1"/><polygon points="24,58 22,18 33,4 44,20 40,58" fill="#b388ff"/><polygon points="38,58 46,30 56,38 50,58" fill="#ea80fc"/></svg>`},
+    {id:"flag", name:"Rymdflagga", cost:1200, w:48, svg:`<svg viewBox="0 0 60 70"><path d="M14,68V6" stroke="#cfd8dc" stroke-width="4" stroke-linecap="round"/><path d="M16,8H52L44,19L52,30H16Z" fill="#ff5252"/><circle cx="28" cy="19" r="5" fill="#ffea00"/><ellipse cx="14" cy="68" rx="10" ry="2" fill="#90a4ae"/></svg>`},
+    {id:"alientree", name:"Rymdträd", cost:3000, w:78, svg:`<svg viewBox="0 0 80 100"><path d="M40,96C32,74 48,60 40,36" stroke="#00897b" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="40" cy="26" r="20" fill="#e040fb"/><circle cx="18" cy="52" r="11" fill="#40c4ff"/><circle cx="64" cy="58" r="13" fill="#76ff03"/><path d="M39,62L20,54M42,68L62,60" stroke="#00897b" stroke-width="4"/></svg>`},
+    {id:"moonbase", name:"Månbas", cost:12000, w:120, svg:`<svg viewBox="0 0 100 70"><path d="M10,66C10,20 90,20 90,66Z" fill="#b0bec5" stroke="#607d8b" stroke-width="3"/><circle cx="32" cy="50" r="7" fill="#80deea"/><circle cx="68" cy="50" r="7" fill="#80deea"/><rect x="43" y="46" width="14" height="20" rx="6" fill="#455a64"/><path d="M50,30V8" stroke="#90a4ae" stroke-width="3"/><circle cx="50" cy="7" r="4" fill="#ff1744"/></svg>`}
+  ],
+  aquarium: [
+    {id:"seaweed", name:"Sjögräs", cost:3000, w:44, svg:`<svg viewBox="0 0 50 90"><path d="M14,90C4,70 26,58 14,38C8,26 20,16 14,4M32,90C40,70 24,56 36,38C42,28 34,20 38,12" stroke="#66bb6a" stroke-width="7" fill="none" stroke-linecap="round"/></svg>`},
+    {id:"coral", name:"Korall", cost:8000, w:66, svg:`<svg viewBox="0 0 70 70"><path d="M35,68V30M35,50L16,36V18M16,32L6,24M35,42L54,30V10M54,24L64,16" stroke="#ff7043" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`},
+    {id:"chest", name:"Skattkista", cost:30000, w:64, svg:`<svg viewBox="0 0 70 55"><rect x="8" y="24" width="54" height="28" fill="#8d6e63" stroke="#4e342e" stroke-width="3"/><path d="M8,24C8,2 62,2 62,24Z" fill="#a1887f" stroke="#4e342e" stroke-width="3"/><path d="M8,25H62" stroke="#ffd54f" stroke-width="5"/><rect x="30" y="22" width="10" height="12" rx="2" fill="#ffd54f"/></svg>`},
+    {id:"shipwreck", name:"Sjunket skepp", cost:150000, w:130, svg:`<svg viewBox="0 0 110 80"><path d="M6,52L104,40C98,66 82,76 56,76C30,76 14,68 6,52Z" fill="#6d4c41" stroke="#3e2723" stroke-width="3"/><path d="M48,46L40,8M72,44L78,16" stroke="#4e342e" stroke-width="5" stroke-linecap="round"/><path d="M41,12L20,26L45,34Z" fill="#cfd8dc" opacity=".85"/><circle cx="36" cy="60" r="5" fill="#263238"/><circle cx="58" cy="60" r="5" fill="#263238"/><circle cx="80" cy="56" r="5" fill="#263238"/></svg>`}
+  ],
+};
+const MAX_DECOR = 30;  // så många saker får det plats i en hage
+// Det man har köpt: för varje hage en lista med {id, x, y}. x och y är var i
+// hagen saken står, från 0 till 1, så att den hamnar rätt på alla skärmar.
+const placed = {farm:[], space:[], aquarium:[]};
+
 const entities = [];
 let currentJob=null, activeJob=null, timer=null, frame=null, mPos=0, dir=1, spd=1.7, tStart=40, tWidth=22, weeds=0, weedIdx=-1, water=0, mathAns=0;
 
@@ -168,6 +198,7 @@ function buildSaveData() {
   // Vilka hagar som är upplåsta, t.ex. spaceUnlocked och aquariumUnlocked.
   for (const h of Object.values(HABITATS)) if (h.unlockCost) data[h.id + "Unlocked"] = h.unlocked;
   for (const h of Object.values(HABITATS)) data[h.id] = h.list.map(pick);
+  data.decor = placed;
   return data;
 }
 
@@ -219,6 +250,14 @@ function loadGame() {
     };
     // Gamla sparfiler som saknar en hage hoppas över av restoreList.
     for (const h of Object.values(HABITATS)) restoreList(data[h.id], h);
+    // Ställ ut dekorationerna igen. Okända saker och konstiga värden hoppas över.
+    for (const h of Object.values(HABITATS)) {
+      for (const p of (data.decor && data.decor[h.id]) || []) {
+        if (!DECORATIONS[h.id].some(d => d.id === p.id) || !Number.isFinite(p.x) || !Number.isFinite(p.y)) continue;
+        placed[h.id].push({id: p.id, x: p.x, y: p.y});
+        showDecor(h, placed[h.id].at(-1));
+      }
+    }
     // En gammal sparfil kan ha en upplåst hage utan djur. Då fanns ingen egen
     // valuta när hagen öppnades, så ge startsumman nu.
     for (const h of Object.values(HABITATS)) {
@@ -649,6 +688,7 @@ function updateUI() {
     setText(c.btn, `Köp (${fmt(a.cost)} ${c.icon})`);
     c.btn.disabled = wallet[c.currency] < a.cost;
   });
+  updateDecorShop();
 }
 
 function setText(el, text) {
@@ -673,7 +713,155 @@ function buildShop(habitat) {
   });
 }
 
+// ---- Dekorationer ----
+function decorCost(habitat, item) {
+  let cost = item.cost;
+  const owned = placed[habitat.id].filter(p => p.id === item.id).length;
+  for (let i = 0; i < owned; i++) cost = Math.round(cost * 1.25);
+  return cost;
+}
+
+// Ställer ut en sak i hagen. Saker längre ner ligger framför, och djuren som
+// går nedanför en sak går framför den.
+const PASTURE_HEIGHT = 260;   // samma som .pasture i style.css
+
+function showDecor(habitat, p) {
+  const item = DECORATIONS[habitat.id].find(d => d.id === p.id);
+  const el = document.createElement("div");
+  el.className = "decoration";
+  el.innerHTML = item.svg;
+  el.style.width = item.w + "px";
+  el.style.height = decorHeight(item) + "px";
+  el.placedAs = p;            // så att vi vet vilken sak man trycker på
+  positionDecor(el, item, p);
+  document.getElementById(habitat.pastureId).appendChild(el);
+}
+
+function decorHeight(item) {
+  const [, , w, h] = item.svg.match(/viewBox="([^"]+)"/)[1].split(" ").map(Number);
+  return Math.round(item.w * h / w);
+}
+
+function positionDecor(el, item, p) {
+  const height = decorHeight(item);
+  // calc gör att saken alltid ryms inne i hagen, även på en smal telefon.
+  el.style.left = `calc((100% - ${item.w}px) * ${p.x})`;
+  const top = Math.round((PASTURE_HEIGHT - height) * p.y);
+  el.style.top = top + "px";
+  el.style.zIndex = Math.max(0, top + height - 45);
+}
+
+// ---- Välja plats ----
+// När man köper eller flyttar en sak väntar spelet på att man trycker i hagen.
+// Man betalar först när saken ställs ner, så att det går att ångra sig.
+let placing = null;       // {habitat, item, el}. el är saken man flyttar, annars null.
+let movingIn = null;      // hagen där "Flytta saker" är på
+
+function startPlacing(habitat, item, el = null) {
+  stopPlacing();
+  placing = {habitat, item, el};
+  if (el) el.classList.add("picked");
+  const pasture = document.getElementById(habitat.pastureId);
+  pasture.classList.add("placing");
+  pasture.scrollIntoView({behavior: "smooth", block: "center"});
+  document.getElementById("place-text").textContent = `Tryck i hagen där ${item.name.toLowerCase()} ska stå`;
+  document.getElementById("place-bar").style.display = "flex";
+}
+
+function stopPlacing() {
+  if (!placing) return;
+  if (placing.el) placing.el.classList.remove("picked");
+  document.getElementById(placing.habitat.pastureId).classList.remove("placing");
+  document.getElementById("place-bar").style.display = "none";
+  placing = null;
+}
+
+// Ställer ner saken där man tryckte: nederkanten i mitten hamnar under fingret.
+function placeAt(clientX, clientY) {
+  const {habitat, item, el} = placing;
+  const pasture = document.getElementById(habitat.pastureId);
+  const rect = pasture.getBoundingClientRect();
+  const clamp = v => Math.min(1, Math.max(0, v));
+  const x = clamp((clientX - rect.left - pasture.clientLeft - item.w / 2) / (pasture.clientWidth - item.w));
+  const y = clamp((clientY - rect.top - pasture.clientTop - decorHeight(item)) / (PASTURE_HEIGHT - decorHeight(item)));
+  if (el) {
+    Object.assign(el.placedAs, {x, y});
+    positionDecor(el, item, el.placedAs);
+  } else {
+    const cost = decorCost(habitat, item);
+    if (placed[habitat.id].length < MAX_DECOR && wallet[habitat.currency] >= cost) {
+      wallet[habitat.currency] -= cost;
+      const p = {id: item.id, x, y};
+      placed[habitat.id].push(p);
+      showDecor(habitat, p);
+    }
+  }
+  stopPlacing();
+  saveGame();
+  updateUI();
+}
+
+// Trycken i hagen. Fångas före djuren (capture), så att man inte råkar klicka
+// på ett djur när man ska ställa ner något.
+function setupPlacing(habitat) {
+  const pasture = document.getElementById(habitat.pastureId);
+  pasture.addEventListener("click", e => {
+    if (placing && placing.habitat === habitat) {
+      e.stopPropagation();
+      placeAt(e.clientX, e.clientY);
+    } else if (movingIn === habitat) {
+      e.stopPropagation();
+      const el = e.target.closest(".decoration");
+      if (el) startPlacing(habitat, DECORATIONS[habitat.id].find(d => d.id === el.placedAs.id), el);
+    }
+  }, true);
+}
+
+function toggleMoving(id) {
+  const next = movingIn === HABITATS[id] ? null : HABITATS[id];
+  stopPlacing();
+  movingIn = next;
+  for (const h of Object.values(HABITATS)) {
+    document.getElementById(h.pastureId).classList.toggle("moving-decor", movingIn === h);
+    document.getElementById(h.id + "-move-btn").textContent = movingIn === h ? "✔️ Klar" : "✋ Flytta saker";
+  }
+  if (movingIn) document.getElementById(movingIn.pastureId).scrollIntoView({behavior: "smooth", block: "center"});
+}
+
+function buyDecor(habitat, item) {
+  if (placed[habitat.id].length >= MAX_DECOR || wallet[habitat.currency] < decorCost(habitat, item)) return;
+  startPlacing(habitat, item);
+}
+
+const decorCards = [];
+function buildDecorShop(habitat) {
+  const shop = document.getElementById(habitat.id + "-decor-shop");
+  const cur = CURRENCIES[habitat.currency];
+  DECORATIONS[habitat.id].forEach(item => {
+    const card = document.createElement("div");
+    card.className = habitat.cardClass;
+    card.innerHTML = `<div class="art">${item.svg}</div><strong>${item.name}</strong> (x<span class="count"></span>)<br><br><button class="${habitat.buttonClass}"></button>`;
+    const btn = card.querySelector("button");
+    btn.onclick = () => buyDecor(habitat, item);
+    shop.appendChild(card);
+    decorCards.push({habitat, item, icon: cur.icon, count: card.querySelector(".count"), btn});
+  });
+}
+
+function updateDecorShop() {
+  decorCards.forEach(c => {
+    const list = placed[c.habitat.id];
+    const cost = decorCost(c.habitat, c.item);
+    const full = list.length >= MAX_DECOR;
+    setText(c.count, list.filter(p => p.id === c.item.id).length);
+    setText(c.btn, full ? "Hagen är full" : `Köp (${fmt(cost)} ${c.icon})`);
+    c.btn.disabled = full || wallet[c.habitat.currency] < cost;
+  });
+}
+
 for (const h of Object.values(HABITATS)) buildShop(h);
+for (const h of Object.values(HABITATS)) buildDecorShop(h);
+for (const h of Object.values(HABITATS)) setupPlacing(h);
 buildJobs();
 loadGame();
 setInterval(()=>{ for (const h of Object.values(HABITATS)) wallet[h.currency] += habitatIncome(h); saveGame(); updateUI(); }, 1000);

@@ -40,6 +40,10 @@ Appen på telefonen sparar en egen kopia av spelet, så att den startar snabbt o
 
 Du behöver inte ändra något i `sw.js` för det. Den jämför själv filerna med det som ligger på nätet.
 
+## Dekorationer
+
+Växter och inredning ligger i listan `DECORATIONS` i `game.js`. De köps med hagens valuta och ger ingen inkomst. Efter Köp trycker man i hagen där saken ska stå (man betalar först då), och med **✋ Flytta saker** kan man flytta det man redan har. Vill du ha en ny sak lägger du till en rad där, med en SVG-bild och en bredd (`w`).
+
 ## Hur snabbt ska det gå?
 
 Ett djurs inkomst bestäms av hur lång tid det ska ta att tjäna in dess pris. Billiga djur betalar sig på några sekunder och dyra på flera minuter. Kör `python3 tools/balans.py` för att se hur lång tid en smart spelare behöver för att nå enhörningen, UFO:t och blåvalen (varje hage har sin egen plånbok i simuleringen). Ändra `income` i `game.js`, kör igen och se vad som händer.

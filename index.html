@@ -89,17 +89,24 @@
 
 <h2>🛒 Djuraffären <small style="font-size:.65em;color:#546e7a">Varje köp kan bli ett sällsynt djur! 🥉 5 % (x2) · 🥈 1 % (x5) · 🥇 0,1 % (x20) · 🤖 1 på miljarden (x1000)</small></h2>
 <div id="farm-shop" class="shop-grid"></div>
+<h3 style="color:#2e7d32;margin-bottom:0">🌳 Inredning <button id="farm-move-btn" class="btn" style="font-size:.75em;padding:4px 10px" onclick="toggleMoving('farm')">✋ Flytta saker</button></h3>
+  <div id="farm-decor-shop" class="shop-grid"></div>
 
 <div id="space-shop-wrap" style="display:none">
   <h2 style="color:#4527a0">🛸 Rymdaffären <small style="font-size:.65em;color:#90a4ae">Varje köp kan bli ett sällsynt djur! 🥉 5 % (x2) · 🥈 1 % (x5) · 🥇 0,1 % (x20) · 🤖 1 på miljarden (x1000)</small></h2>
   <div id="space-shop" class="shop-grid"></div>
+  <h3 style="color:#4527a0;margin-bottom:0">🌳 Inredning <button id="space-move-btn" class="btn" style="font-size:.75em;padding:4px 10px" onclick="toggleMoving('space')">✋ Flytta saker</button></h3>
+  <div id="space-decor-shop" class="shop-grid"></div>
 </div>
 
 <div id="aquarium-shop-wrap" style="display:none">
   <h2 style="color:#01579b">🐠 Akvarieaffären <small style="font-size:.65em;color:#546e7a">Varje köp kan bli ett sällsynt djur! 🥉 5 % (x2) · 🥈 1 % (x5) · 🥇 0,1 % (x20) · 🤖 1 på miljarden (x1000)</small></h2>
   <div id="aquarium-shop" class="shop-grid"></div>
+  <h3 style="color:#01579b;margin-bottom:0">🌳 Inredning <button id="aquarium-move-btn" class="btn" style="font-size:.75em;padding:4px 10px" onclick="toggleMoving('aquarium')">✋ Flytta saker</button></h3>
+  <div id="aquarium-decor-shop" class="shop-grid"></div>
 </div>
 
+<div id="place-bar"><span id="place-text"></span><button class="btn" style="background:#78909c" onclick="stopPlacing()">Avbryt</button></div>
 <button id="update-btn" class="btn" onclick="applyUpdate()">🔄 Ny version finns – tryck här</button>
 
 <script src="game.js"></script>
