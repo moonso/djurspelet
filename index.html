@@ -28,6 +28,15 @@
     <button class="btn" style="background:#78909c" onclick="closeTransferDialog()">Stäng</button>
   </div>
 </div>
+<div id="care-dialog" role="dialog" aria-modal="true">
+  <div class="dialog-box">
+    <h3 id="care-title" style="margin:0 0 8px 0"></h3>
+    <div id="care-area"></div>
+    <div id="care-msg" style="min-height:22px;font-weight:bold;margin:8px 0"></div>
+    <button id="care-retry" class="btn" onclick="startCareGame()">Försök igen</button>
+    <button class="btn" style="background:#78909c" onclick="closeCare()">Avbryt</button>
+  </div>
+</div>
 <div id="reset-dialog" role="dialog" aria-modal="true">
   <div class="dialog-box">
     <h3 style="margin:0 0 8px 0">Börja om?</h3>
@@ -37,7 +46,7 @@
   </div>
 </div>
 <h1>🐾 Djurgården & 🚀 Rymdhagen</h1>
-<div id="stats"><span id="wallet-coins">💰 Mynt: <strong id="cur-coins">0</strong> <small>(+<span id="inc-coins">0</span>/sek)</small></span><span id="wallet-stars" class="wallet" style="display:none"> | ⭐ Stjärntoken: <strong id="cur-stars">0</strong> <small>(+<span id="inc-stars">0</span>/sek)</small></span><span id="wallet-sand" class="wallet" style="display:none"> | 🐚 Sand dollars: <strong id="cur-sand">0</strong> <small>(+<span id="inc-sand">0</span>/sek)</small></span> | 🐾 Djur: <strong id="total-animals">0</strong> | 👽 Aliens: <strong id="total-aliens">0</strong> | 🐠 Vattendjur: <strong id="total-aquatic">0</strong> | 🥉 Brons: <strong id="total-bronze">0</strong> | 🥈 Silver: <strong id="total-silver">0</strong> | 🥇 Guld: <strong id="total-gold">0</strong> | 🤖 Robot: <strong id="total-robot">0</strong> <button class="btn" style="background:#ef5350;padding:4px 10px;font-size:.8em;margin-left:8px" onclick="resetSave()">Nollställ</button> <button class="btn" style="background:#5c6bc0;padding:4px 10px;font-size:.8em;margin-left:4px" onclick="openTransferDialog()">📦 Flytta gård</button></div>
+<div id="stats"><span id="wallet-coins">💰 Mynt: <strong id="cur-coins">0</strong> <small>(+<span id="inc-coins">0</span>/sek)</small></span><span id="wallet-stars" class="wallet" style="display:none"> | ⭐ Stjärntoken: <strong id="cur-stars">0</strong> <small>(+<span id="inc-stars">0</span>/sek)</small></span><span id="wallet-sand" class="wallet" style="display:none"> | 🐚 Sand dollars: <strong id="cur-sand">0</strong> <small>(+<span id="inc-sand">0</span>/sek)</small></span> | 🐾 Djur: <strong id="total-animals">0</strong> | 👽 Aliens: <strong id="total-aliens">0</strong> | 🐠 Vattendjur: <strong id="total-aquatic">0</strong> | 🥉 Brons: <strong id="total-bronze">0</strong> | 🥈 Silver: <strong id="total-silver">0</strong> | 🥇 Guld: <strong id="total-gold">0</strong> | 🤖 Robot: <strong id="total-robot">0</strong><span id="needy" style="display:none;color:#d32f2f"> | 🆘 Behöver hjälp: <strong id="needy-count">0</strong></span> <button class="btn" style="background:#ef5350;padding:4px 10px;font-size:.8em;margin-left:8px" onclick="resetSave()">Nollställ</button> <button class="btn" style="background:#5c6bc0;padding:4px 10px;font-size:.8em;margin-left:4px" onclick="openTransferDialog()">📦 Flytta gård</button></div>
 
 <div class="pasture-box">
   <div id="farm-pasture" class="pasture">

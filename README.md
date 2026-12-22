@@ -40,6 +40,10 @@ Appen på telefonen sparar en egen kopia av spelet, så att den startar snabbt o
 
 Du behöver inte ändra något i `sw.js` för det. Den jämför själv filerna med det som ligger på nätet.
 
+## Skötsel
+
+Ibland blir ett djur 🍎 hungrigt, 🧼 smutsigt eller 💊 sjukt. Då ger det ingen inkomst förrän man har tryckt på det (och klarar ett minispel: fånga äpplet, tvätta bort fläckarna eller pricka det gröna med medicinen). Det går åt en mat, tvål eller medicin, som man köper under hagen med hagens valuta (priserna finns i `SUPPLY_PRICES`). Sjuka djur står stilla. Sjuka djur kan smitta andra i samma hage (`SPREAD_CHANCE`), upp till fem sjuka åt gången, så bota dem snabbt. Ett botat djur kan inte smittas på en minut. Annars kan högst tre djur per hage behöva hjälp samtidigt. Vill du ändra hur ofta det händer, ändra `NEED_CHANCE` i `game.js`.
+
 ## Dekorationer
 
 Växter och inredning ligger i listan `DECORATIONS` i `game.js`. De köps med hagens valuta och ger ingen inkomst. Efter Köp trycker man i hagen där saken ska stå (man betalar först då), och med **✋ Flytta saker** kan man flytta det man redan har. Vill du ha en ny sak lägger du till en rad där, med en SVG-bild och en bredd (`w`).

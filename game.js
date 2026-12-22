@@ -158,6 +158,33 @@ const MAX_DECOR = 30;  // så många saker får det plats i en hage
 // hagen saken står, från 0 till 1, så att den hamnar rätt på alla skärmar.
 const placed = {farm:[], space:[], aquarium:[]};
 
+// Skötsel: ibland blir ett djur hungrigt, smutsigt eller sjukt. Då ger det
+// ingen inkomst förrän man har hjälpt det genom att klara ett minispel.
+// Det kostar en mat, tvål eller medicin (supply), som man köper under hagen.
+// game = vilket minispel man spelar (funktionerna finns längre ner).
+const NEEDS = {
+  hungry: {icon:"🍎", name:"Mat",     supply:"food",     title:"Fånga äpplet 5 gånger!", game:a => feedGame(a), done:"😋"},
+  dirty:  {icon:"🧼", name:"Tvål",    supply:"soap",     title:"Tryck bort all smuts!", game:a => washGame(a), done:"✨"},
+  sick:   {icon:"💊", name:"Medicin", supply:"medicine", title:"Stoppa i det gröna!", game:a => medicineGame(a), done:"💖"}
+};
+// Vad sakerna kostar i varje hages egen valuta.
+const SUPPLY_PRICES = {
+  farm:     {food:5,   soap:10,  medicine:20},
+  space:    {food:50,  soap:80,  medicine:150},
+  aquarium: {food:500, soap:800, medicine:1500}
+};
+// Det man har hemma, för varje hage.
+const supplies = {
+  farm:     {food:0, soap:0, medicine:0},
+  space:    {food:0, soap:0, medicine:0},
+  aquarium: {food:0, soap:0, medicine:0}
+};
+const NEED_CHANCE = 1 / 180;  // per djur och sekund, alltså ungefär var tredje minut
+const MAX_NEEDY = 3;          // så många i samma hage kan behöva hjälp samtidigt
+const SPREAD_CHANCE = 1 / 30; // per sjukt djur och sekund att det smittar ett annat i hagen
+const MAX_SICK = 5;           // smittan kan inte göra fler än så sjuka i en hage
+const IMMUNE_MS = 60000;      // ett botat djur kan inte smittas på en minut
+
 const entities = [];
 let currentJob=null, activeJob=null, timer=null, frame=null, mPos=0, dir=1, spd=1.7, tStart=40, tWidth=22, weeds=0, weedIdx=-1, water=0, mathAns=0;
 
@@ -199,6 +226,8 @@ function buildSaveData() {
   for (const h of Object.values(HABITATS)) if (h.unlockCost) data[h.id + "Unlocked"] = h.unlocked;
   for (const h of Object.values(HABITATS)) data[h.id] = h.list.map(pick);
   data.decor = placed;
+  data.supplies = supplies;
+  data.needs = entities.filter(e => e.need).map(e => ({habitat:e.habitat.id, id:e.id, tier:e.tier, need:e.need}));
   return data;
 }
 
@@ -257,6 +286,17 @@ function loadGame() {
         placed[h.id].push({id: p.id, x: p.x, y: p.y});
         showDecor(h, placed[h.id].at(-1));
       }
+    }
+    for (const h of Object.keys(supplies)) {
+      for (const k of Object.keys(supplies[h])) {
+        const n = data.supplies?.[h]?.[k];
+        if (Number.isInteger(n) && n >= 0) supplies[h][k] = n;
+      }
+    }
+    // Djur som behövde hjälp gör det fortfarande efter en omladdning.
+    for (const n of data.needs || []) {
+      const e = entities.find(e => !e.need && e.habitat.id === n.habitat && e.id === n.id && e.tier === n.tier);
+      if (e && Object.hasOwn(NEEDS, n.need)) setNeed(e, n.need);
     }
     // En gammal sparfil kan ha en upplåst hage utan djur. Då fanns ingen egen
     // valuta när hagen öppnades, så ge startsumman nu.
@@ -402,9 +442,10 @@ function spawnEntity(item, habitat, tier = "normal") {
 
   const x = 20 + Math.random() * Math.max(40, box.clientWidth - item.size - 30);
   const y = 25 + Math.random() * Math.max(40, box.clientHeight - item.size - 20);
-  const ent = {el, box, x, y, tx:x, ty:y, speed:0.35+Math.random()*0.55, wait:Math.floor(Math.random()*50), habitat, tier};
+  const ent = {id:item.id, income:item.income * TIER_MULT[tier], need:null, el, box, x, y, tx:x, ty:y, speed:0.35+Math.random()*0.55, wait:Math.floor(Math.random()*50), habitat, tier};
 
   el.onclick = () => {
+    if (ent.need) return helpAnimal(ent);
     const pop = document.createElement("div");
     pop.className = "pop";
     pop.innerText = tier === "robot" ? "🤖⚡" : (tier === "gold" ? "🥇✨" : (tier === "silver" ? "🥈✨" : (tier === "bronze" ? "🥉✨" : habitat.popIcon)));
@@ -438,6 +479,10 @@ function loopEntities(now = performance.now()) {
     const maxX = Math.max(40, e.box.clientWidth - 75);
     const maxY = Math.max(40, e.box.clientHeight - 65);
     const moveClass = e.habitat.moveClass;
+    if (e.need === "sick") {          // sjuka djur ligger still
+      e.el.classList.remove(moveClass);
+      return;
+    }
 
     if (e.wait > 0) {
       e.el.classList.remove(moveClass);
@@ -462,6 +507,7 @@ function loopEntities(now = performance.now()) {
       e.el.style.top = e.y + "px";
       e.el.style.zIndex = Math.round(e.y);
       e.el.style.transform = dx > 0 ? "scaleX(-1)" : "scaleX(1)";
+      e.el.style.setProperty("--flip", dx > 0 ? -1 : 1);  // så att bubblan inte spegelvänds
     }
   });
   requestAnimationFrame(loopEntities);
@@ -645,7 +691,242 @@ function animalIncome(a) {
 
 // Hur mycket hagens djur ger per sekund, i hagens egen valuta.
 function habitatIncome(h) {
-  return h.list.reduce((s,a)=>s + animalIncome(a), 0);
+  const all = h.list.reduce((s,a)=>s + animalIncome(a), 0);
+  // Djur som behöver hjälp ger ingenting just nu.
+  const needy = entities.reduce((s,e)=>s + (e.habitat === h && e.need ? e.income : 0), 0);
+  return all - needy;
+}
+
+// ---- Skötsel ----
+function setNeed(ent, need) {
+  ent.need = need;
+  ent.el.classList.add("needs-" + need);
+  const bubble = document.createElement("div");
+  bubble.className = "need-bubble";
+  bubble.textContent = NEEDS[need].icon;
+  ent.el.appendChild(bubble);
+}
+
+// Trycker man på ett djur som behöver hjälp startar ett minispel. Har man
+// ingen mat/tvål/medicin får man först köpa det.
+function helpAnimal(ent) {
+  const need = NEEDS[ent.need];
+  if (supplies[ent.habitat.id][need.supply] < 1) {
+    const pop = document.createElement("div");
+    pop.className = "pop note";
+    pop.innerText = `Köp ${need.name.toLowerCase()}!`;
+    pop.style.left = (ent.x + 15) + "px";
+    pop.style.top = (ent.y - 10) + "px";
+    ent.box.appendChild(pop);
+    setTimeout(() => pop.remove(), 900);
+    return;
+  }
+  openCare(ent);
+}
+
+// ---- Skötselminispelen ----
+// care är det pågående spelet, eller null. Saken går åt först när man klarar
+// spelet, så misslyckas eller avbryter man kostar det ingenting.
+let care = null;   // {ent, timer, frame, ...}
+
+function openCare(ent) {
+  closeCare();
+  care = {ent};
+  const need = NEEDS[ent.need];
+  document.getElementById("care-title").textContent = `${need.icon} ${need.title}`;
+  document.getElementById("care-msg").textContent = "";
+  document.getElementById("care-dialog").style.display = "flex";
+  startCareGame();
+}
+
+function startCareGame() {
+  const area = document.getElementById("care-area");
+  area.innerHTML = "";
+  clearInterval(care.timer);
+  cancelAnimationFrame(care.frame);
+  document.getElementById("care-retry").style.display = "none";
+  NEEDS[care.ent.need].game(area);
+}
+
+function closeCare() {
+  if (!care) return;
+  clearInterval(care.timer);
+  cancelAnimationFrame(care.frame);
+  care = null;
+  document.getElementById("care-dialog").style.display = "none";
+}
+
+function careCountdown(seconds) {
+  let t = seconds;
+  const msg = document.getElementById("care-msg");
+  const show = () => { msg.textContent = `⏱️ ${t.toFixed(1)} s`; };
+  show();
+  care.timer = setInterval(() => {
+    t -= 0.1;
+    if (t > 0) return show();
+    clearInterval(care.timer);
+    msg.textContent = "⏰ Tiden tog slut!";
+    document.getElementById("care-area").innerHTML = "";
+    document.getElementById("care-retry").style.display = "inline-block";
+  }, 100);
+}
+
+// Mata: tryck på äpplet 5 gånger medan det hoppar runt.
+function feedGame(area) {
+  const grid = document.createElement("div");
+  grid.className = "care-grid";
+  const cells = Array.from({length:9}, () => {
+    const c = document.createElement("div");
+    c.className = "weed-cell";
+    grid.appendChild(c);
+    return c;
+  });
+  let fed = 0, at = -1;
+  const next = () => {
+    let n;
+    do { n = Math.floor(Math.random()*9); } while (n === at);
+    at = n;
+    cells.forEach((c, i) => { c.textContent = i === at ? "🍎" : ""; });
+  };
+  cells.forEach((c, i) => { c.onclick = () => { if (i !== at) return; if (++fed >= 5) finishCare(); else next(); }; });
+  area.appendChild(grid);
+  next();
+  careCountdown(7);
+}
+
+// Tvätta: tryck bort alla smutsfläckar på djuret.
+function washGame(area) {
+  const tub = document.createElement("div");
+  tub.className = "care-tub";
+  tub.innerHTML = `<div class="care-animal">${svgs[care.ent.id]}</div>`;
+  let left = 8;
+  for (let i = 0; i < left; i++) {
+    const spot = document.createElement("button");
+    spot.className = "care-dirt";
+    spot.setAttribute("aria-label", "smutsfläck");
+    // En fläck i varje ruta av ett 4x2-rutnät, så att de inte hamnar på varandra.
+    spot.style.left = (i % 4 * 23 + 6 + Math.random()*8) + "%";
+    spot.style.top = (Math.floor(i / 4) * 42 + 8 + Math.random()*15) + "%";
+    spot.onclick = () => {
+      spot.textContent = "🫧";
+      spot.classList.add("clean");
+      spot.disabled = true;
+      if (--left === 0) finishCare();
+    };
+    tub.appendChild(spot);
+  }
+  area.appendChild(tub);
+  careCountdown(8);
+}
+
+// Medicin: stoppa den röda markören i det gröna. Missar man får man försöka igen.
+function medicineGame(area) {
+  const width = 22, start = 5 + Math.random() * (90 - width);
+  area.innerHTML = `<div id="care-track"><div id="care-zone" style="left:${start}%;width:${width}%"></div><div id="care-marker"></div></div><button class="btn" style="background:#ff9800">💊 Ge medicin!</button>`;
+  const marker = area.querySelector("#care-marker");
+  let pos = 0, way = 1, last = performance.now();
+  const move = (now = performance.now()) => {
+    pos += 1.4 * way * stepsSince(last, now);
+    last = now;
+    if (pos >= 97) { pos = 97; way = -1; } else if (pos <= 0) { pos = 0; way = 1; }
+    marker.style.left = pos + "%";
+    care.frame = requestAnimationFrame(move);
+  };
+  area.querySelector("button").onclick = () => {
+    if (pos + 1.5 >= start && pos + 1.5 <= start + width) finishCare();
+    else document.getElementById("care-msg").textContent = "❌ Miss! Försök igen.";
+  };
+  move();
+}
+
+function finishCare() {
+  const ent = care.ent;
+  const need = NEEDS[ent.need];
+  closeCare();
+  supplies[ent.habitat.id][need.supply]--;
+  ent.el.classList.remove("needs-" + ent.need);
+  ent.el.querySelector(".need-bubble").remove();
+  if (ent.need === "sick") ent.immuneUntil = Date.now() + IMMUNE_MS;
+  ent.need = null;
+  const pop = document.createElement("div");
+  pop.className = "pop";
+  pop.innerText = need.done;
+  pop.style.left = (ent.x + 15) + "px";
+  pop.style.top = (ent.y - 10) + "px";
+  ent.box.appendChild(pop);
+  setTimeout(() => pop.remove(), 900);
+  saveGame();
+  updateUI();
+}
+
+function buySupply(habitat, need) {
+  const price = SUPPLY_PRICES[habitat.id][need.supply];
+  if (wallet[habitat.currency] < price) return;
+  wallet[habitat.currency] -= price;
+  supplies[habitat.id][need.supply]++;
+  saveGame();
+  updateUI();
+}
+
+// En rad med knappar under varje hage. Den ligger i samma ruta som hagen och
+// syns därför bara när hagen är upplåst.
+const supplyButtons = [];
+function buildSupplyShop(habitat) {
+  const row = document.createElement("div");
+  row.id = habitat.id + "-care";
+  row.className = "care-row";
+  for (const need of Object.values(NEEDS)) {
+    const btn = document.createElement("button");
+    btn.className = habitat.buttonClass;
+    btn.onclick = () => buySupply(habitat, need);
+    row.appendChild(btn);
+    supplyButtons.push({habitat, need, btn});
+  }
+  document.getElementById(habitat.pastureId).after(row);
+}
+
+function updateSupplyShop() {
+  supplyButtons.forEach(({habitat, need, btn}) => {
+    const price = SUPPLY_PRICES[habitat.id][need.supply];
+    setText(btn, `${need.icon} ${need.name} (har ${supplies[habitat.id][need.supply]}) · ${fmt(price)} ${CURRENCIES[habitat.currency].icon}`);
+    btn.disabled = wallet[habitat.currency] < price;
+  });
+}
+
+// Sjuka djur kan smitta friska djur i samma hage, så bota dem snabbt!
+function spreadSickness() {
+  for (const h of Object.values(HABITATS)) {
+    const here = entities.filter(e => e.habitat === h);
+    let sick = here.filter(e => e.need === "sick").length;
+    // Räknas innan loopen, så att nysmittade inte smittar vidare samma sekund.
+    for (let i = sick; i > 0 && sick < MAX_SICK; i--) {
+      if (Math.random() >= SPREAD_CHANCE) continue;
+      const healthy = here.filter(e => !e.need && !(e.immuneUntil > Date.now()));
+      if (!healthy.length) break;
+      const victim = healthy[Math.floor(Math.random() * healthy.length)];
+      setNeed(victim, "sick");
+      sick++;
+      const pop = document.createElement("div");
+      pop.className = "pop note";
+      pop.innerText = "🤒 Smittad!";
+      pop.style.left = victim.x + "px";
+      pop.style.top = (victim.y - 40) + "px";
+      victim.box.appendChild(pop);
+      setTimeout(() => pop.remove(), 900);
+    }
+  }
+}
+
+// Körs varje sekund: kanske börjar något djur behöva hjälp.
+function rollNeeds() {
+  for (const h of Object.values(HABITATS)) {
+    const here = entities.filter(e => e.habitat === h);
+    const healthy = here.filter(e => !e.need);
+    if (here.length - healthy.length >= MAX_NEEDY) continue;
+    if (Math.random() >= healthy.length * NEED_CHANCE) continue;
+    const kinds = Object.keys(NEEDS);
+    setNeed(healthy[Math.floor(Math.random() * healthy.length)], kinds[Math.floor(Math.random() * kinds.length)]);
+  }
 }
 
 function updateUI() {
@@ -689,6 +970,10 @@ function updateUI() {
     c.btn.disabled = wallet[c.currency] < a.cost;
   });
   updateDecorShop();
+  updateSupplyShop();
+  const needy = entities.filter(e => e.need).length;
+  setText(document.getElementById("needy-count"), needy);
+  document.getElementById("needy").style.display = needy ? "inline" : "none";
 }
 
 function setText(el, text) {
@@ -862,9 +1147,10 @@ function updateDecorShop() {
 for (const h of Object.values(HABITATS)) buildShop(h);
 for (const h of Object.values(HABITATS)) buildDecorShop(h);
 for (const h of Object.values(HABITATS)) setupPlacing(h);
+for (const h of Object.values(HABITATS)) buildSupplyShop(h);
 buildJobs();
 loadGame();
-setInterval(()=>{ for (const h of Object.values(HABITATS)) wallet[h.currency] += habitatIncome(h); saveGame(); updateUI(); }, 1000);
+setInterval(()=>{ rollNeeds(); spreadSickness(); for (const h of Object.values(HABITATS)) wallet[h.currency] += habitatIncome(h); saveGame(); updateUI(); }, 1000);
 updateUI();
 loopEntities();
 
